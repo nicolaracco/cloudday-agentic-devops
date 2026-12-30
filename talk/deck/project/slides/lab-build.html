@@ -1,0 +1,59 @@
+<section id="lab-build" data-transition="fade" style="position:relative;width:1920px;height:1080px;background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif">
+<!-- Source: lab/ (gitops/charts/queue, gitops/values/queue.yaml, gitops/values/otel-demo.yaml, gitops/apps/templates). The cluster runs only the queue and its tooling: Temporal, CI and the demo shop are gone. No Redis limit on purpose: the 6 MiB first appears on queue-solution. -->
+<p style="position:absolute;left:128px;top:163px;width:1664px;height:90px;font-family:'Libre Baskerville', Georgia, serif;font-size:60px;color:#F1EBDD;font-weight:700;white-space:pre-wrap;margin:0;line-height:1.2;">The lab: a Redis queue, run by Argo CD</p>
+<p style="position:absolute;left:128px;top:266px;width:1664px;height:45px;font-family:'Jost', Arial, sans-serif;font-size:34px;color:#F1EBDD;font-weight:400;white-space:pre-wrap;margin:0;line-height:1.2;">One Kubernetes cluster. Slack’s failure, rebuilt at lab size.</p>
+<svg viewBox="0 0 1664 568" width="1664" height="568" style="position:absolute;left:128px;top:344px;width:1664px;height:568px" role="img" aria-label="Lab architecture in three rows. App: producer to Redis to worker to Postgres. GitOps: lab repo to Argo CD to ConfigMap to queue-configure, which configures Redis. Metrics: queue metrics to Prometheus to Grafana.">
+<defs><marker id="lb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C8A25C"/></marker></defs>
+<g font-family="Jost, Arial, sans-serif">
+<rect x="0" y="56" width="4" height="56" fill="#C8A25C"/><text x="28" y="93" font-size="26" font-weight="600" letter-spacing="3" fill="#C8A25C">APP</text>
+<rect x="0" y="256" width="4" height="56" fill="#C8A25C"/><text x="28" y="293" font-size="26" font-weight="600" letter-spacing="3" fill="#C8A25C">GITOPS</text>
+<rect x="0" y="456" width="4" height="56" fill="#C8A25C"/><text x="28" y="493" font-size="26" font-weight="600" letter-spacing="3" fill="#C8A25C">METRICS</text>
+<polyline points="1519,224 1519,184 787,184 787,148" fill="none" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<rect x="1083" y="166" width="140" height="36" fill="#121826"/><text x="1153" y="193" text-anchor="middle" font-size="26" font-style="italic" fill="#C8A25C">configures</text>
+<line x1="576" y1="84" x2="634" y2="84" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<line x1="942" y1="84" x2="1000" y2="84" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<line x1="1308" y1="84" x2="1366" y2="84" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<line x1="576" y1="284" x2="634" y2="284" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<line x1="942" y1="284" x2="1000" y2="284" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<line x1="1308" y1="284" x2="1366" y2="284" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<line x1="576" y1="484" x2="634" y2="484" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<line x1="942" y1="484" x2="1000" y2="484" stroke="#C8A25C" stroke-width="3" marker-end="url(#lb-arrow)"/>
+<rect x="276" y="24" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="421" y="78" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Producer</text>
+<text x="421" y="116" text-anchor="middle" font-size="24" fill="#CFC6B2">submits jobs</text>
+<rect x="642" y="24" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="787" y="78" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Redis</text>
+<text x="787" y="116" text-anchor="middle" font-size="24" fill="#CFC6B2">the queue</text>
+<rect x="1008" y="24" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="1153" y="78" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Worker</text>
+<text x="1153" y="116" text-anchor="middle" font-size="24" fill="#CFC6B2">claims and runs jobs</text>
+<rect x="1374" y="24" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="1519" y="95" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Postgres</text>
+<rect x="276" y="224" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="421" y="295" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Lab Repo</text>
+<rect x="642" y="224" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="787" y="295" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Argo CD</text>
+<rect x="1008" y="224" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="1153" y="295" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">ConfigMap</text>
+<rect x="1374" y="224" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="1519" y="278" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="26" font-weight="700" fill="#F1EBDD">queue-configure</text>
+<text x="1519" y="316" text-anchor="middle" font-size="24" fill="#CFC6B2">applies it live</text>
+<rect x="276" y="424" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="421" y="478" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Queue metrics</text>
+<text x="421" y="516" text-anchor="middle" font-size="24" fill="#CFC6B2">pending, completed</text>
+<rect x="642" y="424" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="787" y="495" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Prometheus</text>
+<rect x="1008" y="424" width="290" height="120" rx="0" fill="#1B2335" stroke="#3A4560" stroke-width="2"/>
+<text x="1153" y="495" text-anchor="middle" font-size="32" font-weight="600" fill="#F1EBDD">Grafana</text>
+</g></svg>
+<div style="position:absolute;left:128px;top:940px;width:1664px;height:1px;background:#8C7240"></div>
+<div style="position:absolute;left:128px;top:945px;width:1664px;height:1px;background:#8C7240"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Cloud Day 2026</p>
+<aside>Alzi la mano chi l&#x27;ha già visto: una dipendenza si riprende, e quello che sta a valle resta piantato. È uno dei grandi classici del nostro mestiere.
+
+Per questo abbiamo preso questo incidente e l&#x27;abbiamo riprodotto in un laboratorio, e ce lo porteremo dietro per tutto il talk: come l&#x27;avremmo affrontato ieri, come lo affrontiamo oggi e dove stiamo andando. Tutto quello che vedrete da qui in poi, dashboard, numeri, log, viene dal lab, non dalla produzione di Slack.
+
+Quindi un piccolo cluster Kubernetes sul mio computer, così come ce lo potremmo aspettare in un ambiente in cloud. Il layer applicativo è un producer, un Redis, un worker che scoda e un Postgres. Abbiamo le metriche che leggono lo stato della coda: ci dicono quanti job ci sono in coda e quanti vengono lavorati. C&#x27;è Prometheus per lo stato del cluster Kubernetes e Grafana per farne i grafici, e un alert che scatta quando i job smettono di completarsi.
+
+Poi, dentro al laboratorio, un repository Git e Argo CD per fare infrastructure as code. Tramite quell&#x27;elemento che vedete a schermo, queue-configure, Argo CD può fare modifiche a caldo in Redis. Se devo cambiare un settaggio di Redis, lo metto come valore di una ConfigMap, faccio il sync e Argo CD fa il deploy. Quindi tutto totalmente GitOps, come vorrebbe la best practice.</aside></section>

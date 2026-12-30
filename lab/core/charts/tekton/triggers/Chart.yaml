@@ -1,0 +1,5 @@
+apiVersion: v2
+name: tekton-triggers
+description: Tekton's upstream release manifest, vendored by scripts/vendor-tekton.sh
+version: 0.37.2
+appVersion: "v0.37.2"

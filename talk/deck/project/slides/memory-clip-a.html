@@ -1,0 +1,13 @@
+<section id="memory-clip-a" data-transition="fade" style="background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif;padding:48px 128px 120px;display:flex;flex-direction:column;align-items:center">
+<img src="/_blob/22e1d8dfbe733435ba505f4d240ae92a" data-video="/_blob/7652f23b204eec002c13ce7f5e657cc4" data-video-start="click" alt="Step 7, clip A, an unattended run started by /investigating-incident: it reads an empty incidents/, finds queue-operations by itself, recovers the queue and pushes the incident record to main" style="width:1600px;height:900px;object-fit:contain;border:2px solid #C8A25C;box-shadow:0 0 0 10px #121826, 0 0 0 12px #8C7240">
+<div style="position:absolute;left:136px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div><div style="position:absolute;left:1760px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div><div style="position:absolute;left:136px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div><div style="position:absolute;left:1760px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Cloud Day 2026</p>
+<aside>Lo rilanciamo.
+
+*[Clic: parte la clip]*
+
+*[Clip A: take 151, un&#x27;esecuzione non presidiata (`claude -p`) ridisegnata dal suo transcript, `talk/clips/memory-clip-a.mp4`. 21 s, poi l&#x27;ultima schermata resta ferma 15 s. I tratti accelerati portano il segno ▶▶ FAST FORWARD; sulle pause sparisce. `/investigating-incident Alert …` → legge `incidents/` (vuota) → carica `queue-operations` da solo → "Redis is at maxmemory (6 MiB)" → producer spento, 16 MiB temporanei, drained PASS, limite rimesso, PASS (in fast forward, ancora più veloce: `recovery-skill` ha già mostrato questi passi) → scrive `incidents/2026-11-14-2025-QueueCompletionsStalled.md` e lo pusha su main come 548dc04. Agente: 12 min, 16 chiamate ai tool.]*
+
+La prima cosa che fa: legge `incidents/`. Vuota, ovviamente, è la prima volta. Poi, e nessuno gliel&#x27;ha detto, carica `queue-operations` da solo: l&#x27;ha trovata dalla descrizione. Gli stessi quattro passi di prima, tutti passando da Git. E alla fine, dopo l&#x27;indagine, scrive un file in `incidents/` e lo pusha su main.</aside>
+</section>

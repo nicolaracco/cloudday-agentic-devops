@@ -1,0 +1,21 @@
+# Generated per build
+/kubeconfig
+/secrets.env
+/.env
+/ssh_config
+/known_hosts
+/ansible/inventory.ini
+
+# OpenTofu
+/infra/.terraform/
+/infra/*.tfstate
+/infra/*.tfstate.*
+
+# Python caches
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+
+.DS_Store
+node_modules

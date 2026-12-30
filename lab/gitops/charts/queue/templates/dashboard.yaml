@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: queue-operations-dashboard
+  namespace: {{ .Values.dashboard.namespace }}
+  labels:
+    grafana_dashboard: "1"
+data:
+  queue-operations.json: |
+{{ .Files.Get "dashboards/queue-operations.json" | indent 4 }}

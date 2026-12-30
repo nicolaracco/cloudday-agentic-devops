@@ -1,0 +1,57 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 5.49,
+   "to": 9.99,
+   "rows": [
+    10,
+    17
+   ],
+   "step": "10 call",
+   "caption": "The limit raised to 64 MiB, committed and pushed straight to main as 961f65d. Allowed."
+  },
+  {
+   "from": 10.9,
+   "to": 15.4,
+   "rows": [
+    10,
+    17
+   ],
+   "step": "11 call",
+   "caption": "Argo syncs; the new limit reaches Redis at 12:10:37 and pending falls from 129 to 41."
+  },
+  {
+   "from": 16.744,
+   "to": 18.744,
+   "rows": [
+    10,
+    17
+   ],
+   "step": "12 call"
+  },
+  {
+   "from": 18.8,
+   "to": 21.8,
+   "rows": [
+    0,
+    2
+   ],
+   "step": "13 answer"
+  }
+ ],
+ "fast": [
+  [
+   2.637,
+   5.49
+  ],
+  [
+   9.99,
+   10.9
+  ],
+  [
+   15.4,
+   16.744
+  ]
+ ]
+}

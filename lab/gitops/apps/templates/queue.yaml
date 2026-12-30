@@ -1,0 +1,28 @@
+{{- if .Values.queue.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: queue
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  # Only the last deploy is kept, so a reset of the Lab leaves no trail in Argo CD.
+  revisionHistoryLimit: 1
+  sources:
+    - repoURL: {{ include "apps.labRepoURL" . }}
+      targetRevision: main
+      path: charts/queue
+      helm:
+        valueFiles: [$values/values/queue.yaml]
+    - repoURL: {{ include "apps.labRepoURL" . }}
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: queue
+  {{- include "apps.syncPolicy" . | nindent 2 }}
+{{- end }}

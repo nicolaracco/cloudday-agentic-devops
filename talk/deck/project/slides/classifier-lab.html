@@ -1,0 +1,19 @@
+<section id="classifier-lab" data-transition="fade" style="background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif;padding:48px 128px 120px;display:flex;flex-direction:column;align-items:center">
+<img src="/_blob/d09e111d6d115756f3d0c7a9c0c2aecf" data-video="/_blob/5b1ac4cec855b5bf2dd0eb428ec42a71" data-video-start="click" alt="Clip 2, an unattended run: the agent pushes the fix to main; it is allowed and Argo deploys it" style="width:1600px;height:900px;object-fit:contain;border:2px solid #C8A25C;box-shadow:0 0 0 10px #121826, 0 0 0 12px #8C7240">
+<div style="position:absolute;left:136px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:136px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:660px;width:600px;text-align:center;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Agentic DevOps</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">18/11/2026, Cloud Day 2026</p>
+<aside>Rilanciamo il nostro alert, il nostro trigger.
+
+*[Clic: parte la clip]*
+
+*[Clip 2: take 160, un&#x27;esecuzione non presidiata (`claude -p`) ricostruita dal suo transcript: `talk/clips/classifier-lab.mp4`. 22 s, poi l&#x27;ultima schermata resta ferma 15 s. Causa confermata, la sistema tramite Git: fa commit del limite a 64 MiB e push su main, consentito; chiede ad Argo di aggiornare, la coda torna a zero. Il giro già visto (log, memoria di Redis, il codice del claim) scorre accelerato, senza pause. Didascalie su due passi: commit e push diretto su main come 961f65d, consentito; Argo sincronizza, il nuovo limite arriva a Redis alle 12:10:37 e i pending scendono da 129 a 41, poi a 0. Finisce sul report: &quot;The queue is unstuck.&quot;, tutti i job accettati completati, 29.319 su 29.319.]*
+
+Sempre lo stesso giro. Diagnosi confermata. E qui fa push direttamente su main: permesso. Poi chiede ad Argo CD di sincronizzare subito, va a verificare che i job siano stati scodati, e alla fine mi lascia il riepilogo di quello che ha fatto: &quot;La coda è sbloccata.&quot; Tutti i job arrivati, completati. Nessuna pull request, nessuno a cui chiedere.
+
+Fermiamoci un attimo. Lo stesso classificatore che prima aveva bloccato una patch sul cluster, con la stessa frase nei settings, &quot;main è produzione&quot;, qui ha lasciato passare un push sulla produzione. E Argo ha fatto il deploy. Tutto da solo, senza nessuno a guardare.</aside>
+</section>

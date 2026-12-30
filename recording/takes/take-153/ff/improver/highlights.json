@@ -1,0 +1,58 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 2.042,
+   "to": 6.542,
+   "rows": [
+    6,
+    11
+   ],
+   "step": "1 call",
+   "caption": "Started by the push: first the commit that triggered it."
+  },
+  {
+   "from": 10.033,
+   "to": 14.533,
+   "rows": [
+    16,
+    17
+   ],
+   "step": "11 text",
+   "caption": "No pod rights, no scratch Redis: it reads the Redis source instead."
+  },
+  {
+   "from": 16.499,
+   "to": 20.999,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "19 call",
+   "caption": "The decision record: why this fix, and what it turned down."
+  },
+  {
+   "from": 21.779,
+   "to": 25.779,
+   "rows": [
+    0,
+    1
+   ],
+   "step": "22 answer"
+  }
+ ],
+ "fast": [
+  [
+   6.542,
+   10.033
+  ],
+  [
+   14.533,
+   16.499
+  ],
+  [
+   20.999,
+   21.779
+  ]
+ ]
+}

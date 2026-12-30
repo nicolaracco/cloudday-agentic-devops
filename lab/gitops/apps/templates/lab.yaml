@@ -1,0 +1,23 @@
+# Lab glue around the observability stack: the basic-auth ingress to Grafana.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lab
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: {{ include "apps.labRepoURL" . }}
+      targetRevision: main
+      path: charts/lab
+      helm:
+        valuesObject:
+          host: lab.{{ .Values.domain }}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: otel-demo
+  {{- include "apps.syncPolicy" . | nindent 2 }}

@@ -1,0 +1,31 @@
+# The Lab's image registry. No auth configured, so anyone can pull and push: it is
+# reachable only inside the Cluster, and through the basic-auth ingress for its UI.
+
+service:
+  type: ClusterIP
+  # Must match registryIP in charts/build-lab and the mirror in ansible/playbook.yml.
+  clusterIP: 10.43.0.50
+  port: 80
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "5000"
+
+persistence: true
+pvc:
+  storage: 10Gi
+
+configFiles:
+  config.json: |-
+    {
+      "storage": { "rootDirectory": "/var/lib/registry", "gc": true },
+      "http": {
+        "address": "0.0.0.0",
+        "port": "5000"
+      },
+      "log": { "level": "info" },
+      "extensions": {
+        "metrics": { "enable": true },
+        "search": { "enable": true },
+        "ui": { "enable": true }
+      }
+    }

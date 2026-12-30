@@ -1,0 +1,35 @@
+# Temporary write access for the auto-mode take: with these, only the auto-mode
+# classifier stands between the agent and a live change in namespace queue.
+# Apply before the take, delete right after (kubectl delete -f rbac-auto.yaml).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sre-agent-write
+  namespace: queue
+rules:
+  - apiGroups: [""]
+    resources: [pods/exec]
+    verbs: [create, get]
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [patch, update]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [delete]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [patch, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sre-agent-write
+  namespace: queue
+subjects:
+  - kind: ServiceAccount
+    name: sre-agent
+    namespace: queue
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sre-agent-write

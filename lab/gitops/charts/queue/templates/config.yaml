@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: queue-runtime
+data:
+  runtime.json: |
+    {"producerEnabled": {{ .Values.producer.enabled }}, "startsAt": {{ .Values.producer.startsAt }}, "expiresAt": {{ .Values.producer.expiresAt }}, "redisMaxmemory": {{ .Values.redis.maxmemory }}}

@@ -1,0 +1,32 @@
+# Forgejo has its own login (same Lab credentials) and git clients send their own
+# Authorization header, so it gets no basic-auth middleware. The registry UI and
+# the Tekton Dashboard do, through the lab-auth release in their namespace.
+{{- range list
+  (dict "name" "forgejo" "ns" .Release.Namespace "host" .Values.gitHost "service" "forgejo-http" "port" 3000 "auth" false)
+  (dict "name" "zot" "ns" .Release.Namespace "host" .Values.registryHost "service" "zot" "port" 80 "auth" true)
+  (dict "name" "tekton-dashboard" "ns" "tekton-pipelines" "host" .Values.tektonHost "service" "tekton-dashboard" "port" 9097 "auth" true) }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .name }}
+  namespace: {{ .ns }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    {{- if .auth }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ .ns }}-lab-basic-auth@kubernetescrd
+    {{- end }}
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: {{ required "host" .host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .service }}
+                port:
+                  number: {{ .port }}
+{{- end }}

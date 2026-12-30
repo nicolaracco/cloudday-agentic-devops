@@ -1,0 +1,29 @@
+#cloud-config
+# Preliminary setup only: everything else is Ansible's job.
+users:
+  - name: lab
+    shell: /bin/bash
+    groups: [sudo]
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+disable_root: true
+ssh_pwauth: false
+
+write_files:
+  - path: /etc/ssh/sshd_config.d/10-lab.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+
+package_update: true
+packages:
+  - python3
+  - curl
+  - ca-certificates
+
+runcmd:
+  - systemctl restart ssh

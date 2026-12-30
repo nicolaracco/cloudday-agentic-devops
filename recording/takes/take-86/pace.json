@@ -1,0 +1,22 @@
+{
+ "fast": 12,
+ "idle_cap": 0.25,
+ "type_cap": 0.5,
+ "prompt_tail": 1.5,
+ "call_hold": 3.5,
+ "comment_hold": 2.0,
+ "answer_hold": 4.0,
+ "scroll_step": 0.3,
+ "final_hold": 15,
+ "skip": [],
+ "hold": {},
+ "caption_hold": 5,
+ "captions": {
+  "1": "Every queue pod is running, with no restarts.",
+  "2": "The worker's log: every claim fails, because Redis is over its memory limit.",
+  "3": "Redis: 6.32 MB used of a 6 MiB limit, refusing writes when full. 158 jobs waiting.",
+  "4": "The last commit switched the producer on for a traffic window.",
+  "5": "The worker's code: each job first waits on a row lock in Postgres.",
+  "7": "Claiming a job copies it to another key before removing it: a write."
+ }
+}

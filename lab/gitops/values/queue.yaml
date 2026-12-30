@@ -1,0 +1,7 @@
+image: registry.lab/lab/queue:b7dcb7119100afc4b9e5608a06147654894d6ba0
+producer:
+  enabled: false
+  startsAt: 0
+  expiresAt: 0
+redis:
+  maxmemory: 6291456

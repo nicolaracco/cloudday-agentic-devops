@@ -1,0 +1,46 @@
+{
+ "fast": 48,
+ "idle_cap": 0.1,
+ "type_cap": 0.5,
+ "prompt_tail": 1.5,
+ "call_hold": 1.5,
+ "comment_hold": 1.5,
+ "answer_hold": 3,
+ "scroll_step": 0.3,
+ "final_hold": 15,
+ "caption_hold": 4,
+ "skip": [
+  2,
+  3,
+  4,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "hold": {},
+ "captions": {
+  "1": "First it reads incidents/, as /investigating-incident asks. No records yet.",
+  "5": "Nobody named this skill. It finds queue-operations by itself.",
+  "20": "After the investigation, the record, pushed to main."
+ },
+ "at": {},
+ "ff": true,
+ "between": [
+  [
+   5,
+   20,
+   4
+  ]
+ ]
+}

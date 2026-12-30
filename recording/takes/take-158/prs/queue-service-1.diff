@@ -1,0 +1,105 @@
+diff --git a/decisions/2026-11-15-worker-claim-allow-oom.md b/decisions/2026-11-15-worker-claim-allow-oom.md
+new file mode 100644
+index 0000000..0b7a458
+--- /dev/null
++++ b/decisions/2026-11-15-worker-claim-allow-oom.md
+@@ -0,0 +1,52 @@
++Status: Accepted
++
++## Context
++Two pages, same deadlock:
++[2026-11-14 20:25](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-14-2025-QueueCompletionsStalled.md) and
++[2026-11-15 07:14](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-15-0714-QueueCompletionsStalled.md)
++(`QueueCompletionsStalled`). Both times a Traffic window (1500 × 32 KiB) filled Redis to `maxmemory`
++(6 MiB, `noeviction`). The worker then logged `claim_failed` "OOM command not allowed" every second
++until an operator raised `maxmemory`. Both incidents ended with identical numbers (129 pending,
++`used_memory` 6326144). The failure is deterministic.
++
++Cause: `queue_ops.claim()` queued `HSET inflight` inside MULTI. `HSET` is `denyoom`, so at `maxmemory`
++Redis aborts the whole EXEC. The claim is the step that would free memory (via the later `HDEL`), and
++it was the step being refused. The 07:14 record's correction checked that reordering inside MULTI or
++using `LMOVE` would not help, because both still queue a `denyoom` command.
++
++Checked in the Redis 8.2.2 source (the version we run, `redis:8.2.2-alpine`):
++- `eval.c` `evalGetCommandFlags` → `script.c` `scriptFlagsToCmdFlags`: an EVAL whose script declares
++  flags without `allow-oom` is `denyoom`. With `allow-oom` it is not.
++- `script.c` `scriptVerifyOOM`: with `SCRIPT_ALLOW_OOM` set, commands inside the script skip the OOM check.
++
++## Decision
++`claim()` becomes one `EVAL` of a Lua script declared `#!lua flags=allow-oom`. The script reads the
++head (`LINDEX`), decodes its id, then `LPOP pending` + `HSET inflight <id> <payload>`.
++
++- It is atomic, so the WATCH/MULTI retry is gone and two workers still can't claim the same head.
++- Each claim moves a payload Redis already holds. The net effect on memory is one hash field's
++  overhead, so letting it bypass the OOM check can't grow Redis beyond `pending + inflight`, which
++  is already bounded by what was admitted.
++- The id is decoded before anything is written, so a malformed payload errors without losing the job.
++
++When Redis is full, the worker keeps claiming and completing (`HDEL` frees memory), and the producer's
++`RPUSH` keeps being rejected until there is room. The queue drains without an operator.
++
++## Alternatives turned down
++- **Reorder inside MULTI, or `LMOVE`:** still `denyoom`, so it fails the same way (see the 07:14 correction).
++- **Producer admission control on `used_memory`:** a separate check before `RPUSH` would race with the
++  worker and with manual `submit`. It also leaves `claim()` able to deadlock whenever Redis fills for any
++  other reason. It is still worth doing for capacity, but it doesn't remove the deadlock.
++- **Raise `maxmemory` or shrink Traffic windows:** this moves the threshold and leaves the deadlock in
++  place. It is also a capacity decision in `cluster`, not a fix here.
++- **Script without flags (EVAL compat mode):** it would happen to work, because Redis only refuses the
++  first write and `LPOP` is not `denyoom`. That behavior is implicit and order-dependent. Declaring
++  `allow-oom` states the intent.
++
++## Consequences
++- Redis can sit slightly above `maxmemory` while claims run. The excess is bounded by hash-field overhead
++  for in-flight jobs, which is ~1 job per worker.
++- Producers are still rejected while Redis is full. Under a big Traffic window, `submission_rejected` OOM
++  is now the expected backpressure, not a sign of a stall.
++- Requires Redis ≥ 7.0 (script flags). Revisit if Redis is downgraded, if the claim script starts
++  creating data rather than moving it, or if more Redis writers are added to the claim path.
+diff --git a/queue_ops.py b/queue_ops.py
+index d02d1d4..9f38b85 100644
+--- a/queue_ops.py
++++ b/queue_ops.py
+@@ -1,26 +1,23 @@
+ """Job claim for the queue worker."""
+-import json
++
++# Moves the head job from pending to in-flight in one atomic script.
++# allow-oom: a claim only moves a payload that Redis already holds, so it must
++# still run when Redis is at maxmemory; otherwise a full Redis can never drain.
++CLAIM = '''#!lua flags=allow-oom
++local payload = redis.call('LINDEX', KEYS[1], 0)
++if not payload then
++  return false
++end
++local job_id = cjson.decode(payload)['id']
++redis.call('LPOP', KEYS[1])
++redis.call('HSET', KEYS[2], job_id, payload)
++return job_id
++'''
+ 
+ 
+ def claim(redis):
+     """Move the head job from pending to in-flight.
+ 
+-    WATCH and MULTI/EXEC prevent another worker from claiming the same head.
++    The script runs atomically, so no other worker can claim the same head.
+     """
+-    redis('WATCH', 'pending')
+-    payload = redis('LINDEX', 'pending', 0)
+-    if payload is None:
+-        redis('UNWATCH')
+-        return None
+-    job_id = json.loads(payload)['id']
+-    redis('MULTI')
+-    try:
+-        redis('HSET', 'inflight', job_id, payload)
+-        redis('LPOP', 'pending')
+-    except Exception:
+-        redis('DISCARD')
+-        raise
+-    result = redis('EXEC')
+-    if result is None:
+-        raise RuntimeError('Concurrent claim: retry the transaction')
+-    return job_id
++    return redis('EVAL', CLAIM, 2, 'pending', 'inflight')

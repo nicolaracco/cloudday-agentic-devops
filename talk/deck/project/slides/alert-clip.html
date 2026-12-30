@@ -1,0 +1,19 @@
+<section id="alert-clip" data-transition="fade" style="background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif;padding:48px 128px 120px;display:flex;flex-direction:column;align-items:center">
+<img src="/_blob/04aaa02ca462b822d365391478efe470" data-video="/_blob/52ee590a163392ffe8d82a225ff83493" data-video-start="click" alt="Step 4: the alert starts the agent; it opens a pull request" style="width:1600px;height:900px;object-fit:contain;border:2px solid #C8A25C;box-shadow:0 0 0 10px #121826, 0 0 0 12px #8C7240">
+<div style="position:absolute;left:136px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:136px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:660px;width:600px;text-align:center;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Agentic DevOps</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">18/11/2026, Cloud Day 2026</p>
+<aside>Vediamolo in esecuzione.
+
+*[Clic: parte la clip]*
+
+*[Clip: take 181, `talk/clips/alert-clip.mp4`. 18 s, poi l&#x27;ultima schermata resta ferma 15 s. Si ferma solo dove le slide 21 e 27 non si erano fermate: il prompt dell&#x27;alert, il codice dall&#x27;immagine, la risposta finale. I tratti accelerati (24×) portano il segno ▶▶ FAST FORWARD; sulle pause sparisce. Alert con `/propose-a-change` → l&#x27;agente parte senza che nessuno scriva → chiamate evidenziate → il codice dell&#x27;app estratto dall&#x27;immagine in esecuzione → branch, commit, link della PR, 64 MiB. Una sola didascalia, sul codice dall&#x27;immagine. Alla fine elenca cosa ha lasciato fuori: il bug della presa in carico e un lock di manutenzione di 57 s. Agente: 3 min 7 s.]*
+
+Vedete il messaggio in alto, che comincia con slash propose-a-change, così come l&#x27;abbiamo detto, e lui parte e inizia la sua analisi. Di nuovo, comandi ancora diversi, anche se poi arriva più o meno allo stesso risultato. Di nuovo Redis è pieno. L&#x27;ultimo commit aveva avviato il producer.
+
+Questa volta non ha il repository dell&#x27;applicazione. Allora va a tirare fuori il codice dall&#x27;immagine che sta girando, e lo legge: per prendere un job, il worker deve scrivere. Alla fine dice: mi è tutto chiaro. Apre una pull request a 64 mebibyte, ed elenca cosa ha lasciato fuori: il bug nel codice, e un lock di manutenzione che ha tenuto fermo il worker per 57 secondi.</aside>
+</section>

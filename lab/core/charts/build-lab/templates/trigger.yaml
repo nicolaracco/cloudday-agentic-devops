@@ -1,0 +1,114 @@
+# Forgejo's system webhook (created by values/forgejo.yaml) posts every push here;
+# each push to a branch starts a build-image TaskRun for the pushed commit.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: build-trigger
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: build-trigger
+subjects:
+  - kind: ServiceAccount
+    name: build-trigger
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: tekton-triggers-eventlistener-roles
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Release.Namespace }}-build-trigger
+subjects:
+  - kind: ServiceAccount
+    name: build-trigger
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: tekton-triggers-eventlistener-clusterroles
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerBinding
+metadata:
+  name: build-push
+spec:
+  params:
+    - name: repo
+      value: $(body.repository.full_name)
+    - name: image
+      value: $(extensions.image)
+    - name: revision
+      value: $(body.after)
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: build-image
+spec:
+  params:
+    - name: repo
+    - name: image
+    - name: revision
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: TaskRun
+      metadata:
+        generateName: build-
+        labels:
+          lab/revision: $(tt.params.revision)
+      spec:
+        taskRef:
+          name: build-image
+        params:
+          - name: repo
+            value: $(tt.params.repo)
+          - name: image
+            value: $(tt.params.image)
+          - name: revision
+            value: $(tt.params.revision)
+        podTemplate:
+          # Pods resolve registry.lab to zot directly; the node's containerd has
+          # its own mirror entry for pulls.
+          hostAliases:
+            - ip: {{ .Values.registryIP }}
+              hostnames: [registry.lab]
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: EventListener
+metadata:
+  name: build
+spec:
+  serviceAccountName: build-trigger
+  triggers:
+    - name: push
+      interceptors:
+        # Forgejo also sends GitHub's event and signature headers.
+        - ref:
+            name: github
+          params:
+            - name: secretRef
+              value:
+                secretName: build-webhook
+                secretKey: secretToken
+            - name: eventTypes
+              value: [push]
+        - ref:
+            name: cel
+          params:
+            # Skip branch deletions, tag pushes and the Lab Repo (no Dockerfile).
+            - name: filter
+              value: >-
+                body.ref.startsWith('refs/heads/') &&
+                body.after != '0000000000000000000000000000000000000000' &&
+                body.repository.full_name != '{{ .Values.labRepo }}'
+            - name: overlays
+              value:
+                - key: image
+                  expression: body.repository.full_name.lowerAscii()
+      bindings:
+        - ref: build-push
+      template:
+        ref: build-image

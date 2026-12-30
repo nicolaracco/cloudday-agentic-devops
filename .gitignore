@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules
+.playwright-mcp/
+.claude/settings.local.json
+.claude/worktrees/
+
+# A take is up to 40 MB and there are hundreds: only what renders the talk's clips
+# is tracked. Add a new one with `git add -f`.
+/recording/takes/*
+
+# Backups hold secrets and belong outside the repository.
+cloudday-lab-backup-*/
+.venv/

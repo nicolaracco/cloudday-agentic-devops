@@ -1,0 +1,8 @@
+# The Lab's public domain (<ip>.sslip.io). Left empty here: scripts/seed.sh writes
+# it to apps/lab.yaml in the Lab Repo, which root.yaml layers on top.
+domain: ""
+# Owner/name of the Lab Repo in Forgejo.
+labRepo: lab/cluster
+
+queue:
+  enabled: true

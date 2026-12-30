@@ -1,0 +1,142 @@
+{
+  "v": 4,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-16T15:00:00Z"
+  },
+  "lists": "css",
+  "title": "Agentic DevOps - CloudDay 2026",
+  "order": [
+    "cover",
+    "kudos",
+    "used-to-this",
+    "thankless-job",
+    "part-slack",
+    "slack-scene",
+    "slack-failure",
+    "lab-build",
+    "timeline",
+    "cluster",
+    "queue-solution",
+    "queue-recovery",
+    "queue-verify",
+    "the-question",
+    "step1-log",
+    "step1-chat",
+    "step1",
+    "look-for-itself",
+    "agent-defined",
+    "step2-setup",
+    "step2b-clip",
+    "step2b-walk",
+    "that-part-too",
+    "propose-skill",
+    "propose-agents",
+    "propose-setup",
+    "propose-clip",
+    "propose-pr",
+    "silent-window",
+    "alert-setup",
+    "alert-clip",
+    "alert-pr",
+    "who-reads-diff",
+    "who-stops-it",
+    "classifier-bet",
+    "classifier-clip",
+    "classifier-walk",
+    "classifier-lab-setup",
+    "classifier-lab",
+    "not-deterministic",
+    "classifier-layers",
+    "guardrail-stills",
+    "acts-alone",
+    "recovery-skill",
+    "ending-setup",
+    "ending-clip",
+    "ending-walk",
+    "starts-from-zero",
+    "what-we-add",
+    "agents-place",
+    "memory-clip-a",
+    "memory-record",
+    "improver",
+    "decision-readers",
+    "agents-decisions",
+    "memory-clip-b",
+    "improver-clip",
+    "memory-pr",
+    "four-incidents",
+    "retro-setup",
+    "retro-clip",
+    "retro-pr",
+    "new-doors",
+    "part-agentic-os",
+    "agentic-os-cousins",
+    "agentic-os",
+    "keep-in-mind",
+    "live-agentic-os",
+    "tomorrow",
+    "thanks"
+  ],
+  "sections": {
+    "opening": {
+      "description": "The Cloud Day 2026 cover and the sponsors' Kudos, then the thankless SRE life at a crime scene in the rain.",
+      "start": "cover"
+    },
+    "incident": {
+      "description": "Slack circa 2016, our lab adaptation, and the recovery by hand.",
+      "start": "part-slack"
+    },
+    "step1": {
+      "description": "Step 1: copy/paste from a chat. I carry the evidence back and forth.",
+      "start": "the-question"
+    },
+    "step2": {
+      "description": "Step 2: an agent with cluster access, inside a harness. It tells me what to change; I make the change.",
+      "start": "look-for-itself"
+    },
+    "step3": {
+      "description": "Step 3: a skill for proposing a change; the agent opens a pull request, a person merges. Someone has to start it.",
+      "start": "that-part-too"
+    },
+    "step4": {
+      "description": "Step 4: an alert starts it. A pull request waits for whoever's on call: who reads the diff? Cognitive surrender. Nobody is watching, and it might push anyway.",
+      "start": "silent-window"
+    },
+    "step5": {
+      "description": "Step 5: guardrails. Auto mode, non-determinism, deterministic limits: branch protection, read-only credentials, hooks. Safe, and slow.",
+      "start": "who-stops-it"
+    },
+    "step6": {
+      "description": "Step 6: it acts alone, for one procedure. Our recovery as a skill with a check script; the agent pushes to main the one file we unprotected.",
+      "start": "acts-alone"
+    },
+    "step7": {
+      "description": "Step 7: durable memory in the lab: the responder pushes its records to main, unreviewed. A second agent, the improver, started by each pushed record, proposes a lasting fix as a pull request, with a decision record that says why. Then: correlate incidents; a retrospective, run by the calendar, tidies a month of records in one pull request; new doors (code, metrics, alerts).",
+      "start": "starts-from-zero"
+    },
+    "step8": {
+      "description": "Step 8, the crown: what we built, the Agentic OS.",
+      "start": "part-agentic-os"
+    },
+    "close": {
+      "description": "Keep in mind: more pull requests every night; a review is a check only if the judgment is your own. A governor who just clicks merge isn't governing. Then what you can do tomorrow, next week, next month: the staircase in three horizons. Close on the Cloud Day 2026 Thanks! template.",
+      "start": "keep-in-mind"
+    }
+  },
+  "faces": {
+    "libre-baskerville": {
+      "family": "Libre Baskerville",
+      "href": "https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap"
+    },
+    "jost": {
+      "family": "Jost",
+      "href": "https://fonts.googleapis.com/css2?family=Jost:wght@300..700&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+    }
+  },
+  "designSystems": []
+}

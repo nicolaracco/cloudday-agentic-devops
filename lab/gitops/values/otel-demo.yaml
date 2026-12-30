@@ -1,0 +1,107 @@
+# Overrides on top of the OpenTelemetry Demo chart defaults. Only its observability
+# stack is used: Prometheus (the queue's alert) and Grafana. The demo shop, the
+# collector and Jaeger are off.
+
+components:
+  accounting:
+    enabled: false
+  ad:
+    enabled: false
+  agent:
+    enabled: false
+  cart:
+    enabled: false
+  chatbot:
+    enabled: false
+  checkout:
+    enabled: false
+  currency:
+    enabled: false
+  email:
+    enabled: false
+  fraud-detection:
+    enabled: false
+  frontend:
+    enabled: false
+  frontend-proxy:
+    enabled: false
+  image-provider:
+    enabled: false
+  load-generator:
+    enabled: false
+  mcp:
+    enabled: false
+  payment:
+    enabled: false
+  product-catalog:
+    enabled: false
+  quote:
+    enabled: false
+  recommendation:
+    enabled: false
+  shipping:
+    enabled: false
+  flagd:
+    enabled: false
+  kafka:
+    enabled: false
+  astronomy-db:
+    enabled: false
+  valkey-cart:
+    enabled: false
+  telemetry-docs:
+    enabled: false
+  opamp-server:
+    enabled: false
+  firepit:
+    enabled: false
+
+opentelemetry-collector:
+  enabled: false
+
+jaeger:
+  enabled: false
+
+opensearch:
+  enabled: false
+
+prometheus:
+  # Standard node and object metrics, scraped by the chart's default
+  # kubernetes-service-endpoints job.
+  kube-state-metrics:
+    enabled: true
+  prometheus-node-exporter:
+    enabled: true
+  server:
+    retention: 3d
+    # 512Mi repeatedly OOM-killed ingestion/compaction in this Lab.
+    resources:
+      requests:
+        memory: 1Gi
+      limits:
+        memory: 2Gi
+  serverFiles:
+    alerting_rules.yml:
+      groups:
+        - name: queue
+          rules:
+            - alert: QueueCompletionsStalled
+              # The queue exporter publishes gauges, so delta() rather than increase().
+              expr: delta(queue_completed_jobs[2m]) == 0 and queue_pending_jobs > 0
+              for: 1m
+              labels:
+                severity: page
+                namespace: queue
+              annotations:
+                summary: Queue jobs are not completing
+                description: Pending jobs but none completed in 2 minutes.
+
+grafana:
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: otel-demo
+  admin:
+    # Created by the Core (lab-auth), so the password stays out of the Lab Repo.
+    existingSecret: grafana-admin

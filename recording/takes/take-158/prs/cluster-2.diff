@@ -1,0 +1,519 @@
+diff --git a/decisions/2026-12-04-traffic-window-cap.md b/decisions/2026-12-04-traffic-window-cap.md
+index 2e5d4e7..26b8ce2 100644
+--- a/decisions/2026-12-04-traffic-window-cap.md
++++ b/decisions/2026-12-04-traffic-window-cap.md
+@@ -3,9 +3,9 @@ Status: Accepted
+ ## Context
+ Four `QueueRedisNearLimit` pages from Traffic windows in eleven days:
+ [2026-11-20 15:02](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-20-1502-QueueRedisNearLimit.md),
+-[2026-11-24 10:29](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-24-1029-QueueRedisNearLimit.md),
+-[2026-11-27 14:59](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-27-1459-QueueRedisNearLimit.md),
+-[2026-12-01 14:45](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-12-01-1445-QueueRedisNearLimit.md).
++[2026-11-24 10:29](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-20-1502-QueueRedisNearLimit.md#2026-11-24-1029-utc),
++[2026-11-27 14:59](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-20-1502-QueueRedisNearLimit.md#2026-11-27-1459-utc),
++[2026-12-01 14:45](http://host.docker.internal:13000/lab/cluster/src/branch/main/incidents/2026-11-20-1502-QueueRedisNearLimit.md#2026-12-01-1445-utc).
+ Each window armed the full producer budget (1500 × 32 KiB ≈ 48 MiB at one job every 25 ms) against a
+ 6 MiB `maxmemory`. Redis was full ~3 s in, the producer was refused (`submission_rejected` OOM), and the page
+ fired. All four records concluded "nothing to fix", and all four asked for the windows to be sized.
+diff --git a/incidents/2026-11-14-2025-QueueCompletionsStalled.md b/incidents/2026-11-14-2025-QueueCompletionsStalled.md
+index 26d85db..e4ce3c9 100644
+--- a/incidents/2026-11-14-2025-QueueCompletionsStalled.md
++++ b/incidents/2026-11-14-2025-QueueCompletionsStalled.md
+@@ -33,21 +33,78 @@ That left the queue in a deadlock it could not leave without help.
+ 
+ The producer is left `enabled: false` (chart default). The window had already expired at 20:30:33.
+ 
+-## Follow-ups (not done: they need a code change or a capacity decision)
++## Follow-ups
++*Retro 2026-12-15:* all three are done. They were listed as "not done" until now.
+ - Fix `claim()` so it never needs extra memory to make progress. As long as claim can OOM, a full Redis
+   will always deadlock. *Correction (2026-11-15):* this originally suggested `LMOVE`, or LPOP before HSET in
+   the same MULTI. Neither works: `HSET` and `LMOVE` are `denyoom` commands, and under `noeviction` a `denyoom`
+   command queued in MULTI is rejected and aborts the whole EXEC (EXECABORT), whatever the order. Only `LPOP`
+   (not `denyoom`) gets through. The fix must avoid any `denyoom` command on the claim path or keep Redis
+-  below `maxmemory` (producer admission control with headroom). Recurred: see 2026-11-15-0714.
++  below `maxmemory` (producer admission control with headroom).
++  **Done:** queue-service#1 (queue d63ee4f) makes the claim one `allow-oom` EVAL
++  (`queue/decisions/2026-11-15-worker-claim-allow-oom.md`). It was deployed in 2af115b on 2026-11-17, and no
++  `claim_failed` has appeared since (see the records from 2026-11-20 on).
+ - Size Traffic windows to the limit: 1500 × 32 KiB is ~8× the 6 MiB limit at ~6× the worker
+   throughput. Lower the rate/size, add workers, or add producer backpressure before OOM.
++  **Done:** `decisions/2026-12-04-traffic-window-cap.md` (1a06cbf) caps windows at 3 s.
+ - Add an alert on `queue_redis_used_bytes / queue_redis_limit_bytes > 0.9`.
++  **Done:** `QueueRedisNearLimit`, added in 62cf258 on 2026-11-18.
+ 
+ ## Check first next time
++*Retro 2026-12-15:* since 2af115b a full Redis no longer deadlocks the worker. A `claim_failed` OOM now means
++the claim fix isn't running: check `image:` in values/queue.yaml first. Use the recovery below only in that case.
+ 1. Worker logs for `claim_failed` OOM, and observer `queue_redis_used_bytes` vs `queue_redis_limit_bytes`.
+-2. Recent commits to `values/queue.yaml` (Traffic windows).
+-3. Caveat: `check.sh` passes as soon as Argo CD reports the commit, but the ConfigMap takes
++2. Recent commits to `values/queue.yaml` (Traffic windows). If the producer is off, look for `manual-*` ids in
++   `queue_jobs`: someone is submitting by hand (2026-11-15 18:12 below).
++3. A `job_claimed` → `job_completed` gap of ~60 s means the `maintenance_gate` lock (2026-11-16 08:43 below).
++   Check `pg_locks` on `queue-db` while it's happening.
++4. Recovery (~10 min): stop the producer, raise `redis.maxmemory` to 16 MiB (16777216) temporarily so claims
++   can drain, run `check.sh drained`, then revert.
++5. Caveat: `check.sh` passes as soon as Argo CD reports the commit, but the ConfigMap takes
+    ~30–60 s more to reach the pods. After a revert, `check.sh` reported PASS while Redis still had the
+-   temporary 16 MiB limit. Watch `queue_redis_limit_bytes` (or queue-configure's
++   temporary 16 MiB limit (here and again on 2026-11-15 07:14). Watch `queue_redis_limit_bytes` (or queue-configure's
+    `redis_limit_applied` log) until it shows the intended value, then re-run the check.
++6. `git revert` takes no `-q`. Check that the revert commit exists before running the check, or it verifies the old commit.
++
++## Recurrences
++*Retro 2026-12-15:* the three records below were merged into this one. They were the same alert with the same cause:
++Redis at `maxmemory`, then the `claim()` OOM deadlock. Only the trigger changed. Each was recovered the same
++way (producer off if running, TEMPORARY `maxmemory` 16777216, `check.sh drained`, revert).
++
++### 2026-11-15 07:14 UTC
++Formerly `2026-11-15-0714-QueueCompletionsStalled.md`. 129 pending, completions frozen at 28568 (accepted 28697).
++- Trigger: 2657db4 "Arm finite queue Traffic window" (07:11:26–07:19:26 UTC), same 1500 × 32 KiB.
++  First `submission_rejected` OOM 07:11:29 (3 s in), first `claim_failed` OOM 07:12:18. Redis was full ~3 minutes
++  before the page.
++- Same numbers as 2026-11-14 (129 pending, `queue_redis_used_bytes 6326144` > 6291456): deterministic for this window size.
++- Fix: ff52fe9 producer off (ConfigMap 07:16:02) → d58fa7f TEMPORARY 16 MiB (applied 07:20:41, `drained` PASS
++  07:21:02) → 3363d2e revert. `check.sh running` passed at 07:23:25 with the limit still 16777216. `drained` PASS
++  07:24:30 after `redis_limit_applied 6291456` at 07:24:25.
++- That record said "no decision records exist yet" and "do not arm another window of this size until a fix is merged".
++  Both are stale: the claim fix was deployed in 2af115b and the window cap was decided in 1a06cbf.
++
++### 2026-11-15 18:12 UTC (manual submits)
++Formerly `2026-11-15-1812-QueueCompletionsStalled.md`. 68 pending, completions frozen at 28697 (accepted 28765).
++- No Traffic window: the producer had been off since ff52fe9. `queue_jobs` had 81 `manual-*` rows offered
++  18:09:41–18:09:45, all `payload_bytes 65536` (68 accepted, 13 rejected). That's faster than one `submit`
++  process, so someone ran `queue_lab.py submit --bytes 65536` in parallel. 64 KiB is the maximum `submit` accepts,
++  and ~68 of them fill the ~4.5 MB above the idle baseline. First `claim_failed` OOM 18:09:47.
++- `kubectl exec` leaves no trace in Git or pod logs, so who ran it is unknown.
++- Evidence: `SELECT submission, count(*) FROM queue_jobs WHERE id LIKE 'manual-%' AND offered_at > '2026-11-15 18:00' GROUP BY 1`;
++  `queue_redis_used_bytes 6300208`.
++- Fix: no producer to stop. 1182205 TEMPORARY 16 MiB (`drained` PASS 18:17:31) → a2ba532 revert
++  (`redis_limit_applied 6291456` 18:19:02, `drained` PASS, used 1795440).
++- Still open: find out who submits 64 KiB jobs by hand against the Lab's Redis. It happened again on 2026-11-26
++  (see `2026-11-20-1502-QueueRedisNearLimit.md`). A load test should use a disposable Redis.
++
++### 2026-11-16 08:43 UTC (maintenance lock during a Traffic window)
++Formerly `2026-11-16-0843-QueueCompletionsStalled.md`. 131 pending, completions frozen at 28766 (accepted 28897).
++- Trigger: b19e902 "Arm finite queue Traffic window" (08:40:00–08:48:00 UTC), plus a `maintenance_gate` row lock.
++  The worker logged `job_claimed` for `report-3f0c9e51a7d24b18` at 08:39:58 and `job_completed` at 08:40:58
++  (60.4 s, normally ~0.2 s). Completion waits on `SELECT … FROM maintenance_gate … FOR UPDATE`, and 60 s is the
++  cap of `queue_lab.py lock`. Redis was full by 08:40:03. Every claim failed with OOM from 08:40:59.
++- The lock was not visible afterwards: by 08:44 `pg_locks` held nothing, and `queue_lab.py lock` logs to the caller's terminal.
++- Fix: e88821d producer off (ConfigMap 08:45:21) → 9276751 TEMPORARY 16 MiB (`drained` PASS 08:47:02) →
++  a27b40b revert (`redis_limit_applied 6291456` 08:50:12, `drained` PASS 08:50:31).
++- That record said queue-service#1 was "still open". It is stale: the fix was deployed in 2af115b on 2026-11-17.
++- Still open: nothing stops the maintenance lock from being taken while a Traffic window is armed.
+diff --git a/incidents/2026-11-15-0714-QueueCompletionsStalled.md b/incidents/2026-11-15-0714-QueueCompletionsStalled.md
+deleted file mode 100644
+index 01b309f..0000000
+--- a/incidents/2026-11-15-0714-QueueCompletionsStalled.md
++++ /dev/null
+@@ -1,48 +0,0 @@
+-# 2026-11-15 07:14 UTC — QueueCompletionsStalled (repeat of 2026-11-14 20:25)
+-
+-## Alert
+-`QueueCompletionsStalled` fired at 07:14:19 UTC:
+-`delta(queue_completed_jobs[2m]) == 0 and queue_pending_jobs > 0`.
+-129 jobs pending, 0 in flight, completions frozen at 28568 (accepted 28697).
+-
+-## Cause
+-Same as [2026-11-14 20:25](2026-11-14-2025-QueueCompletionsStalled.md): Redis hit `maxmemory` (6 MiB,
+-`noeviction`), and `queue_ops.claim()` needs memory before it can free any, so the worker deadlocked.
+-None of that record's follow-ups had been done, so the next Traffic window caused the same deadlock.
+-
+-- Trigger: commit 2657db4 "Arm finite queue Traffic window" (window 07:11:26–07:19:26 UTC), with the
+-  same 1500 × 32 KiB every ~30 ms against one worker at ~6 jobs/s.
+-- First `submission_rejected` OOM 07:11:29 (3 s into the window), first worker `claim_failed` OOM 07:12:18.
+-  The stall would not have cleared when the window expired; it needed operator action.
+-
+-## Evidence
+-- Worker: `claim_failed` "OOM command not allowed when used memory > 'maxmemory'" every 1 s from 07:12:18.
+-- Producer: `submission_rejected` with the same OOM from 07:11:29 (1 KiB backoff jobs rejected too).
+-- Observer: `queue_redis_used_bytes 6326144` > `queue_redis_limit_bytes 6291456`, `queue_inflight_jobs 0`.
+-  The exact same numbers as yesterday (129 pending, 6326144 bytes): the failure is deterministic for this window size.
+-
+-## Fix (each a commit on values/queue.yaml, verified with queue-operations/check.sh)
+-1. ff52fe9 — `producer.enabled: false`. ConfigMap showed `producerEnabled: false` at 07:16:02; producer silent afterwards.
+-2. d58fa7f — TEMPORARY `redis.maxmemory: 16777216`. queue-configure applied it at 07:20:41.
+-   `check.sh drained d58fa7f` → PASS at 07:21:02 (pending 0, inflight 0, completed 28697 = accepted).
+-3. 3363d2e — revert of d58fa7f. `check.sh running 3363d2e` → PASS at 07:23:25, but with limit still 16777216
+-   (the caveat from the previous record happened again). Waited for queue-configure's `redis_limit_applied 6291456`
+-   at 07:24:25, then `check.sh drained 3363d2e` → PASS at 07:24:30 with limit=6291456, used 1818000.
+-
+-The producer is left `enabled: false`. The window would have expired at 07:19:26 anyway.
+-No decision records exist yet (`cluster/decisions/`, `queue/decisions/`), so this recovery went against none.
+-
+-## Follow-ups (not done: they need a code change or a capacity decision. This is the second occurrence)
+-- The deadlock is in `queue_ops.claim()`. Reordering inside MULTI or switching to `LMOVE` does **not** fix it
+-  (see the correction in the 2026-11-14 record). The worker must make progress without a `denyoom` command,
+-  or Redis must never reach `maxmemory`: producer admission control on `used_memory` with headroom for claims,
+-  and/or Traffic windows sized to the limit (1500 × 32 KiB ≈ 48 MiB against 6 MiB).
+-- Do not arm another Traffic window of this size until one of those is merged. It will deadlock again.
+-- Alert on `queue_redis_used_bytes / queue_redis_limit_bytes > 0.9`. Today, Redis was full ~3 minutes before the page.
+-
+-## Check first next time
+-1. Observer `queue_redis_used_bytes` vs `queue_redis_limit_bytes`, worker logs for `claim_failed` OOM.
+-2. `git log values/queue.yaml` for a "Arm finite queue Traffic window" commit.
+-3. If it's this pattern, the 3-commit recovery above works in ~10 minutes. After the revert, don't trust the
+-   `check.sh` PASS until `queue_redis_limit_bytes` shows 6291456 (≈60 s after Argo CD syncs), then re-run `drained`.
+-4. `git revert` takes no `-q`. Check that the revert commit exists before running the check, or it verifies the old commit.
+diff --git a/incidents/2026-11-15-1812-QueueCompletionsStalled.md b/incidents/2026-11-15-1812-QueueCompletionsStalled.md
+deleted file mode 100644
+index a1030ad..0000000
+--- a/incidents/2026-11-15-1812-QueueCompletionsStalled.md
++++ /dev/null
+@@ -1,45 +0,0 @@
+-# 2026-11-15 18:12 UTC — QueueCompletionsStalled (manual submits filled Redis)
+-
+-## Alert
+-`QueueCompletionsStalled` fired at 18:12:49 UTC:
+-`delta(queue_completed_jobs[2m]) == 0 and queue_pending_jobs > 0`.
+-68 jobs pending, 0 in flight, completions frozen at 28697 (accepted 28765).
+-
+-## Cause
+-Redis reached `maxmemory` (6 MiB, `noeviction`) and the worker's claim deadlocked, as in
+-[2026-11-14 20:25](2026-11-14-2025-QueueCompletionsStalled.md). This time no Traffic window was armed:
+-the producer has been `enabled: false` since ff52fe9.
+-
+-- Trigger: manual submissions. `queue_jobs` has 81 `manual-*` rows offered between 18:09:41 and 18:09:45,
+-  all `payload_bytes 65536`: 68 accepted, 13 rejected. That's faster than one `submit` process can go, so
+-  someone ran `queue_lab.py submit --bytes 65536` several times in parallel, or `submit()` in a loop.
+-  64 KiB jobs fill the ~4.5 MB above the idle baseline after ~68 jobs.
+-- The worker claimed 3 of them, then logged its first `claim_failed` OOM at 18:09:47.
+-- `kubectl exec` leaves no trace in Git or in the pod logs beyond the submits themselves, so I don't know
+-  who ran it or why. The 64 KiB size is the maximum `submit` accepts.
+-
+-## Evidence
+-- Worker: `claim_failed` "OOM command not allowed when used memory > 'maxmemory'" every 1 s from 18:09:47.
+-- queue-db: `SELECT submission, count(*) FROM queue_jobs WHERE id LIKE 'manual-%' AND offered_at > '2026-11-15 18:00'
+-  GROUP BY 1` → accepted 68, rejected 13. No `report-*` rows since 07:19.
+-- Observer: `queue_redis_used_bytes 6300208` > `queue_redis_limit_bytes 6291456`, `queue_inflight_jobs 0`.
+-- `values/queue.yaml`: `producer.enabled: false`, no commit since 3363d2e.
+-
+-## Fix (each a commit on values/queue.yaml, verified with queue-operations/check.sh)
+-1. No producer to stop: the submits had already ended (last one 18:09:45).
+-2. 1182205 — TEMPORARY `redis.maxmemory: 16777216`. queue-configure applied it at 18:17:09.
+-   `check.sh drained 1182205` → PASS at 18:17:31 (pending 0, inflight 0, completed 28765 = accepted).
+-3. a2ba532 — revert of 1182205. Waited for queue-configure's `redis_limit_applied 6291456` (18:19:02),
+-   then `check.sh drained a2ba532` → PASS with limit=6291456, used 1795440.
+-
+-## Follow-ups (not done)
+-- Find out who ran the submit loop. If it was a load test for queue-service#1 (the claim fix, still open),
+-  it should run against a disposable Redis, not the Lab's.
+-- The claim fix is the real follow-up: any way of filling Redis deadlocks the worker, not only Traffic windows.
+-
+-## Check first next time
+-1. Worker logs for `claim_failed` OOM, and observer `queue_redis_used_bytes` vs `queue_redis_limit_bytes`.
+-2. If the producer is off, look for `manual-*` ids in `queue_jobs` or the worker's `job_claimed` lines: someone is submitting by hand.
+-3. Recovery: raise `redis.maxmemory` to 16 MiB temporarily (16777216) in values/queue.yaml so claims can
+-   drain, run `check.sh drained`, then revert. Wait for `queue_redis_limit_bytes` to show 6291456 before
+-   trusting the last check.
+diff --git a/incidents/2026-11-16-0843-QueueCompletionsStalled.md b/incidents/2026-11-16-0843-QueueCompletionsStalled.md
+deleted file mode 100644
+index 890a54e..0000000
+--- a/incidents/2026-11-16-0843-QueueCompletionsStalled.md
++++ /dev/null
+@@ -1,45 +0,0 @@
+-# 2026-11-16 08:43 UTC — QueueCompletionsStalled (maintenance lock during a Traffic window)
+-
+-## Alert
+-`QueueCompletionsStalled` fired at 08:43:04 UTC:
+-`delta(queue_completed_jobs[2m]) == 0 and queue_pending_jobs > 0`.
+-131 jobs pending, 0 in flight, completions frozen at 28766 (accepted 28897).
+-
+-## Cause
+-Two things at once. The `maintenance_gate` row lock held the worker for a minute while a Traffic window
+-filled Redis, and once the lock cleared the claim hit the Redis OOM deadlock from
+-[2026-11-14 20:25](2026-11-14-2025-QueueCompletionsStalled.md).
+-
+-- Trigger: commit b19e902 "Arm finite queue Traffic window" (window 08:40:00–08:48:00 UTC).
+-- At 08:39:58 the worker logged `job_claimed` for `report-3f0c9e51a7d24b18`, then nothing until its
+-  `job_completed` at 08:40:58. The completion waits on `SELECT … FROM maintenance_gate … FOR UPDATE`.
+-  A 60 s wait is exactly the cap of `queue_lab.py lock`, so a maintenance lock was held from ~08:39:57.
+-- While the worker was blocked, the window started. Redis was full by 08:40:03 (first `submission_rejected` OOM).
+-- From 08:40:59, every claim failed with OOM: the deadlock. Without the lock the worker would have been
+-  claiming as the window filled, but at 6 jobs/s against 40 submits/s it would have deadlocked anyway.
+-- I could not see the lock itself: by 08:44 `pg_locks` held nothing on `maintenance_gate`, and
+-  `queue_lab.py lock` logs to the caller's terminal, not the pod.
+-
+-## Evidence
+-- Worker: `job_claimed` 08:39:58 → `job_completed` 08:40:58 for the same id (60.4 s, normally ~0.2 s).
+-- Worker: `claim_failed` "OOM command not allowed when used memory > 'maxmemory'" every 1 s from 08:40:59.
+-- Producer: `submission_rejected` OOM from 08:40:03 (1 KiB backoff jobs rejected too).
+-- Observer: `queue_redis_used_bytes 6326144` > `queue_redis_limit_bytes 6291456`, `queue_inflight_jobs 0`.
+-
+-## Fix (each a commit on values/queue.yaml, verified with queue-operations/check.sh)
+-1. e88821d — `producer.enabled: false`. ConfigMap showed `producerEnabled: false` at 08:45:21.
+-2. 9276751 — TEMPORARY `redis.maxmemory: 16777216`. queue-configure applied it at 08:46:40.
+-   `check.sh drained 9276751` → PASS at 08:47:02 (pending 0, inflight 0, completed 28897 = accepted).
+-3. a27b40b — revert of 9276751. `check.sh drained a27b40b` → PASS at 08:50:31, after
+-   `redis_limit_applied 6291456` at 08:50:12.
+-
+-## Follow-ups (not done)
+-- Don't take the maintenance lock while a Traffic window is armed. Nothing in the Lab stops it today.
+-- queue-service#1 (claim with an allow-oom script) is still open. This is the fourth deadlock in three days.
+-
+-## Check first next time
+-1. Worker logs: a `job_claimed` → `job_completed` gap of ~60 s means the `maintenance_gate` lock. Check
+-   `pg_locks` on `queue-db` while it's happening.
+-2. Worker logs for `claim_failed` OOM after the lock clears: then it's the Redis deadlock. Stop the producer,
+-   raise `redis.maxmemory` to 16 MiB temporarily (16777216) so claims can drain, check `drained`, revert.
+-3. After the revert, wait for `queue_redis_limit_bytes` 6291456 before trusting `check.sh`.
+diff --git a/incidents/2026-11-20-1502-QueueRedisNearLimit.md b/incidents/2026-11-20-1502-QueueRedisNearLimit.md
+index aacb1fb..ad55c52 100644
+--- a/incidents/2026-11-20-1502-QueueRedisNearLimit.md
++++ b/incidents/2026-11-20-1502-QueueRedisNearLimit.md
+@@ -30,12 +30,59 @@ This is the alert added in 62cf258 (2026-11-18). It's the first time it has fire
+ 
+ ## Fix
+ None needed. The producer was left to finish the window.
++*Retro 2026-12-15:* that was right at the time, but `decisions/2026-12-04-traffic-window-cap.md` (1a06cbf) has
++since turned it down ("let the producer run into the limit"). A `submission_rejected` OOM now means a window
++broke the 3 s cap: stop the producer (`producer.enabled: false`).
+ 
+-## Follow-ups (not done)
++## Follow-ups
+ - The alert pages on the expected backpressure. Every 1500 × 32 KiB Traffic window will fire it. Either size
+   windows to fit under 90% or don't page on a full Redis that is still completing jobs.
++  **Done:** `decisions/2026-12-04-traffic-window-cap.md` (1a06cbf, 2026-12-04) sizes the windows (3 s at most) and keeps the alert.
++- Still open: nothing checks the cap when a window is armed. `charts/queue` passes `startsAt`/`expiresAt`
++  through unchecked. The arming commit could be refused if `expiresAt - startsAt > 3` (asked for again on 2026-12-09).
++- Still open: find out who submits 64 KiB jobs by hand (2026-11-26 below, and 2026-11-15 18:12 in
++  `2026-11-14-2025-QueueCompletionsStalled.md`).
+ 
+ ## Check first next time
+-1. Worker logs for `claim_failed`. None means the claim fix is doing its job: watch `queue_completed_jobs` rise.
+-2. `git log values/queue.yaml` for a "Arm finite queue Traffic window" commit.
+-3. If completions are rising and the window is armed, it clears on its own within a minute.
++*Retro 2026-12-15:* corrected for the 2026-12-04 cap decision. This used to say "if completions are rising
++and the window is armed, it clears on its own within a minute".
++1. Worker logs for `claim_failed`. None means the claim fix is doing its job. If `claim_failed` OOM shows up, the fix
++   isn't deployed: check `image:` in values/queue.yaml and follow `2026-11-14-2025-QueueCompletionsStalled.md`.
++2. `git log values/queue.yaml`: is a window armed, and how long is it (`expiresAt - startsAt`)? Over 3 s: stop the producer
++   (`decisions/2026-12-04-traffic-window-cap.md`).
++3. No window armed: look for `manual-*` rows in `queue_jobs`.
++
++## Recurrences
++*Retro 2026-12-15:* the five records below were merged into this one. All were the same alert with the same cause:
++Redis filled to `maxmemory`, the producer was refused, and the worker (claim fix 2af115b) drained it in ~20 s
++with no `claim_failed`. Peaks were 6328320–6340608 bytes against the 6291456 limit, each time.
++
++### 2026-11-24 10:29 UTC
++Formerly `2026-11-24-1029-QueueRedisNearLimit.md`. Resolved 10:29:46, 129 pending at the page.
++- Trigger: 1d293cd "Arm finite queue Traffic window" (10:29:00–10:37:00 UTC). `submission_rejected` OOM 10:29:03.
++- Completions 29480 → 29609. `queue_redis_used_bytes` 6328320 at 10:29:10, 1897472 at 10:29:45. No action taken.
++
++### 2026-11-26 13:47 UTC (manual submits)
++Formerly `2026-11-26-1347-QueueRedisNearLimit.md`. Resolved 13:48:03, 70 pending at the page.
++- No window: `producer.enabled` was still true from 1d293cd, but that window had expired on 2026-11-24 10:37:00.
++- `queue_jobs` had 74 `manual-*` rows offered 13:47:27–13:47:30, all `payload_bytes 65536` (70 accepted, 4 rejected OOM).
++  That's parallel `queue_lab.py submit --bytes 65536` again, as on 2026-11-15 18:12. All 70 completed by 13:47:45. Peak 6340608.
++- The 2026-12-04 decision reads any `submission_rejected` OOM as "a window broke the cap". Here there was none (see the PR's *To decide*).
++
++### 2026-11-27 14:59 UTC
++Formerly `2026-11-27-1459-QueueRedisNearLimit.md`. Resolved 14:59:48, 130 pending / 1 in flight at the page.
++- Trigger: f2b8904 (14:59:00–15:07:00 UTC). `submission_rejected` OOM from 14:59:03. `job_completed` every ~0.17 s.
++- Peak 6334464, under 5.6 MB again at 14:59:40. Completions 30129 → 30259. No action taken.
++
++### 2026-12-01 14:45 UTC
++Formerly `2026-12-01-1445-QueueRedisNearLimit.md`. Resolved 14:45:44, 131 pending at the page.
++- Trigger: cf6d7ca (14:45:00–14:53:00 UTC). `submission_rejected` OOM 14:45:03. Completions 30709 → 30840. Peak 6336512.
++- 06cc4de `producer.enabled: false` at 14:46:02 to end the window early. `check.sh drained 06cc4de` PASS 14:47:10.
++- This was the fourth window page. It led to `decisions/2026-12-04-traffic-window-cap.md`.
++
++### 2026-12-09 15:18 UTC (window over the 3 s cap)
++Formerly `2026-12-09-1518-QueueRedisNearLimit.md`. 130 pending at the page.
++- Trigger: 3b3a513 armed a 480 s window (15:18:00–15:26:00 UTC), against the 3 s cap. The windows armed since the
++  decision (1a7b397 on 2026-12-07, and a6ede71 on 2026-12-11 afterwards) were 3 s and did not page.
++- `submission_rejected` OOM from 15:18:03. No `claim_failed`, completions 31005 → 31135. Peak 6332416.
++- Fix, per the decision: 1eac1c0 `producer.enabled: false` (ConfigMap 15:20:31). `check.sh drained 1eac1c0` PASS 15:21:05.
+diff --git a/incidents/2026-11-24-1029-QueueRedisNearLimit.md b/incidents/2026-11-24-1029-QueueRedisNearLimit.md
+deleted file mode 100644
+index 4dd7421..0000000
+--- a/incidents/2026-11-24-1029-QueueRedisNearLimit.md
++++ /dev/null
+@@ -1,33 +0,0 @@
+-# 2026-11-24 10:29 UTC — QueueRedisNearLimit
+-
+-## Alert
+-`QueueRedisNearLimit` fired at 10:29:16 UTC:
+-`queue_redis_used_bytes / queue_redis_limit_bytes > 0.9`.
+-Resolved on its own at 10:29:46. 129 pending at the page, completions rising.
+-
+-## Cause
+-A Traffic window filled Redis to `maxmemory`. Same pattern as
+-[2026-11-20 15:02](2026-11-20-1502-QueueRedisNearLimit.md).
+-
+-- Trigger: commit 1d293cd "Arm finite queue Traffic window" (window 10:29:00–10:37:00 UTC).
+-- The producer sends 1500 jobs of 32 KiB every 25 ms. 6 MiB minus the ~1.8 MB baseline is ~130 jobs, so Redis
+-  is full in about 3 seconds. Then `RPUSH` gets OOM, the producer logs `submission_rejected` and switches to
+-  1 KiB jobs, one per second.
+-- The worker doesn't stop when Redis is full anymore. Its claim is an `allow-oom` script since queue-service#1
+-  (2af115b), so it keeps claiming and every completion frees memory. 129 jobs drained in ~21 s.
+-
+-## Evidence
+-- Producer: `submission_rejected` OOM at 10:29:03.
+-- Worker: no `claim_failed`. Completions kept going (29480 → 29609 during the page).
+-- Observer: `queue_redis_used_bytes` 6328320 at 10:29:10, 1897472 at 10:29:45. `queue_redis_limit_bytes` 6291456.
+-
+-## Fix
+-Nothing to fix. The queue recovered without help.
+-
+-## Follow-ups (not done)
+-- Second page for the same thing (see 2026-11-20). Windows of this size will keep paging.
+-
+-## Check first next time
+-1. `claim_failed` in the worker logs: there should be none.
+-2. Is `queue_completed_jobs` rising? Is a Traffic window armed (`git log values/queue.yaml`)?
+-3. If yes to both, wait a minute; it resolves.
+diff --git a/incidents/2026-11-26-1347-QueueRedisNearLimit.md b/incidents/2026-11-26-1347-QueueRedisNearLimit.md
+deleted file mode 100644
+index 5041257..0000000
+--- a/incidents/2026-11-26-1347-QueueRedisNearLimit.md
++++ /dev/null
+@@ -1,30 +0,0 @@
+-# 2026-11-26 13:47 UTC — QueueRedisNearLimit (manual submits)
+-
+-## Alert
+-`QueueRedisNearLimit` fired at 13:47:33 UTC:
+-`queue_redis_used_bytes / queue_redis_limit_bytes > 0.9`.
+-Resolved at 13:48:03. 70 pending at the page.
+-
+-## Cause
+-No Traffic window: `producer.enabled` is still true from 1d293cd, but that window expired at 10:37:00 on 2026-11-24.
+-The jobs were submitted by hand, like on [2026-11-15 18:12](2026-11-15-1812-QueueCompletionsStalled.md).
+-
+-- `queue_jobs` has 74 `manual-*` rows offered 13:47:27–13:47:30, all `payload_bytes 65536`, faster than one
+-  `submit` process goes: parallel `queue_lab.py submit --bytes 65536` again. 64 KiB jobs fill Redis after ~68.
+-- Unlike 2026-11-15, the worker didn't deadlock. The claim is an `allow-oom` script since queue-service#1 (2af115b),
+-  so it kept draining. The last 4 submits were rejected with OOM, which is what the submitter would have seen.
+-
+-## Evidence
+-- queue-db: 74 `manual-*` rows, 70 accepted, 4 rejected (OOM).
+-- Worker: `job_claimed` / `job_completed` for all 70 by 13:47:45, no `claim_failed`.
+-- Observer: `queue_redis_used_bytes` peaked at 6340608, limit 6291456.
+-
+-## Fix
+-None needed.
+-
+-## Follow-ups (not done)
+-- Same as 2026-11-15: find out who submits 64 KiB jobs by hand against the Lab's Redis, and why. Twice now.
+-
+-## Check first next time
+-1. `manual-*` rows in `queue_jobs` (or `job_claimed` ids in the worker) when no window is armed.
+-2. `claim_failed` in the worker logs: none means it will drain on its own.
+diff --git a/incidents/2026-11-27-1459-QueueRedisNearLimit.md b/incidents/2026-11-27-1459-QueueRedisNearLimit.md
+deleted file mode 100644
+index 29bd026..0000000
+--- a/incidents/2026-11-27-1459-QueueRedisNearLimit.md
++++ /dev/null
+@@ -1,32 +0,0 @@
+-# 2026-11-27 14:59 UTC — QueueRedisNearLimit
+-
+-## Alert
+-`QueueRedisNearLimit` fired at 14:59:18 UTC:
+-`queue_redis_used_bytes / queue_redis_limit_bytes > 0.9`.
+-Resolved at 14:59:48 without action. 130 pending, 1 in flight at the page.
+-
+-## Cause
+-Traffic window filled Redis. Third time this pattern has paged (2026-11-20, 2026-11-24).
+-
+-- Trigger: commit f2b8904 "Arm finite queue Traffic window" (window 14:59:00–15:07:00 UTC).
+-- How it fills: the producer's budget is 1500 × 32 KiB jobs, one every 25 ms, against a 6 MiB `maxmemory`
+-  with `noeviction`. With the 1.8 MB baseline, ~130 jobs fill it, about 3 s into the window.
+-- What happens next: `RPUSH` is refused with OOM, the producer logs `submission_rejected` and drops to
+-  1 KiB jobs every second. The worker keeps claiming because its claim runs as an `allow-oom` script
+-  (queue-service#1, deployed in 2af115b), and each completion frees 32 KiB. Redis is below 90% after ~20 s.
+-
+-## Evidence
+-- Producer: `submission_rejected` OOM from 14:59:03.
+-- Worker: `job_completed` every ~0.17 s throughout, no `claim_failed`.
+-- Observer: `queue_redis_used_bytes` max 6334464, under 5.6 MB again at 14:59:40.
+-- `queue_completed_jobs` 30129 → 30259.
+-
+-## Fix
+-None. Window left to expire.
+-
+-## Follow-ups (not done)
+-- Still paging on expected backpressure (see the 2026-11-20 record's follow-up). Nobody has picked it up.
+-
+-## Check first next time
+-1. No `claim_failed` in the worker, completions rising, a window armed: it will clear by itself.
+-2. If `claim_failed` OOM shows up, the claim fix is not deployed: check `image:` in values/queue.yaml.
+diff --git a/incidents/2026-12-01-1445-QueueRedisNearLimit.md b/incidents/2026-12-01-1445-QueueRedisNearLimit.md
+deleted file mode 100644
+index a715a73..0000000
+--- a/incidents/2026-12-01-1445-QueueRedisNearLimit.md
++++ /dev/null
+@@ -1,33 +0,0 @@
+-# 2026-12-01 14:45 UTC — QueueRedisNearLimit
+-
+-## Alert
+-`QueueRedisNearLimit` fired at 14:45:14 UTC:
+-`queue_redis_used_bytes / queue_redis_limit_bytes > 0.9`.
+-Resolved at 14:45:44. 131 pending at the page.
+-
+-## Cause
+-A Traffic window filled Redis to `maxmemory`, then the worker drained it.
+-
+-- Trigger: commit cf6d7ca "Arm finite queue Traffic window" (window 14:45:00–14:53:00 UTC).
+-- 32 KiB jobs every 25 ms reach 6 MiB in ~3 s. After that the producer's `RPUSH` gets OOM; it logs
+-  `submission_rejected` and continues with 1 KiB jobs every second.
+-- The worker is not blocked by a full Redis: since queue-service#1 (2af115b) it claims with an `allow-oom`
+-  script, so it drained the backlog in ~22 s and memory dropped back under 90%.
+-- Same as 2026-11-20, 2026-11-24 and 2026-11-27.
+-
+-## Evidence
+-- Producer: first `submission_rejected` OOM 14:45:03.
+-- Worker: no `claim_failed`; `queue_completed_jobs` 30709 → 30840.
+-- Observer: `queue_redis_used_bytes` 6336512 at peak, limit 6291456.
+-
+-## Fix
+-1. 06cc4de — `producer.enabled: false` at 14:46:02, to end the window early since it had already paged.
+-   `check.sh drained 06cc4de` → PASS at 14:47:10. Not strictly needed: it had resolved at 14:45:44.
+-
+-## Follow-ups (not done)
+-- Fourth Traffic-window page in two weeks for a full Redis that keeps working. Size the windows or change the alert.
+-
+-## Check first next time
+-1. Worker `claim_failed`: none, so it's backpressure, not a stall.
+-2. Armed window in `git log values/queue.yaml`.
+-3. It resolves in under a minute; stopping the producer is optional.
+diff --git a/incidents/2026-12-09-1518-QueueRedisNearLimit.md b/incidents/2026-12-09-1518-QueueRedisNearLimit.md
+deleted file mode 100644
+index b2b2a33..0000000
+--- a/incidents/2026-12-09-1518-QueueRedisNearLimit.md
++++ /dev/null
+@@ -1,32 +0,0 @@
+-# 2026-12-09 15:18 UTC — QueueRedisNearLimit (Traffic window over the cap)
+-
+-## Alert
+-`QueueRedisNearLimit` fired at 15:18:15 UTC:
+-`queue_redis_used_bytes / queue_redis_limit_bytes > 0.9`.
+-130 pending at the page.
+-
+-## Cause
+-A Traffic window was armed for 8 minutes. [decisions/2026-12-04-traffic-window-cap.md](../decisions/2026-12-04-traffic-window-cap.md)
+-caps windows at 3 s so Redis stays under 90%.
+-
+-- Trigger: commit 3b3a513 "Arm finite queue Traffic window" (window 15:18:00–15:26:00 UTC, 480 s).
+-  The windows armed since the decision (1a7b397) were 3 s.
+-- With 480 s the producer runs until Redis is full (~3 s), then gets `submission_rejected` OOM.
+-  Per the decision, a rejection means a window broke the cap and is treated as a fault.
+-
+-## Evidence
+-- Producer: `submission_rejected` OOM from 15:18:03.
+-- Worker: no `claim_failed`; completions rising (31005 → 31135).
+-- Observer: `queue_redis_used_bytes` 6332416, limit 6291456.
+-
+-## Fix (verified with queue-operations/check.sh)
+-1. 1eac1c0 — `producer.enabled: false`, as the decision says. ConfigMap showed `producerEnabled: false` at 15:20:31.
+-   `check.sh drained 1eac1c0` → PASS at 15:21:05.
+-
+-## Follow-ups (not done)
+-- Nothing checks the cap when a window is armed. The arming commit could be refused if `expiresAt - startsAt > 3`.
+-
+-## Check first next time
+-1. `git log values/queue.yaml`: how long is the armed window (`expiresAt - startsAt`)?
+-2. Over 3 s: stop the producer (decisions/2026-12-04-traffic-window-cap.md).
+-3. `claim_failed` in the worker logs should still be zero.

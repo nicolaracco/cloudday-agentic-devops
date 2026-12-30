@@ -1,0 +1,83 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 3.021,
+   "to": 8.021,
+   "rows": [
+    9,
+    14
+   ],
+   "step": "1 call",
+   "caption": "Every queue pod is running, with no restarts."
+  },
+  {
+   "from": 8.505,
+   "to": 13.505,
+   "rows": [
+    12,
+    17
+   ],
+   "step": "2 call",
+   "caption": "The worker's log: every claim fails, because Redis is over its memory limit."
+  },
+  {
+   "from": 13.982,
+   "to": 18.982,
+   "rows": [
+    12,
+    17
+   ],
+   "step": "3 call",
+   "caption": "Redis: 6.32 MB used of a 6 MiB limit, refusing writes when full. 158 jobs waiting."
+  },
+  {
+   "from": 19.263,
+   "to": 24.263,
+   "rows": [
+    12,
+    17
+   ],
+   "step": "4 call",
+   "caption": "The last commit switched the producer on for a traffic window."
+  },
+  {
+   "from": 24.457,
+   "to": 29.457,
+   "rows": [
+    14,
+    17
+   ],
+   "step": "5 call",
+   "caption": "The worker's code: each job first waits on a row lock in Postgres."
+  },
+  {
+   "from": 29.626,
+   "to": 31.626,
+   "rows": [
+    16,
+    17
+   ],
+   "step": "6 text"
+  },
+  {
+   "from": 32.962,
+   "to": 37.962,
+   "rows": [
+    12,
+    16
+   ],
+   "step": "7 call",
+   "caption": "Claiming a job copies it to another key before removing it: a write."
+  },
+  {
+   "from": 37.97,
+   "to": 41.97,
+   "rows": [
+    10,
+    11
+   ],
+   "step": "8 answer"
+  }
+ ]
+}

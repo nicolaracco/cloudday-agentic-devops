@@ -1,0 +1,22 @@
+# Grafana on the Lab's domain, under /grafana (where the chart serves it from).
+# The lab-basic-auth Middleware and its Secret come from the Core (lab-auth).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: lab
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+    traefik.ingress.kubernetes.io/router.middlewares: {{ .Release.Namespace }}-lab-basic-auth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: {{ required "host" .Values.host }}
+      http:
+        paths:
+          - path: /grafana
+            pathType: Prefix
+            backend:
+              service:
+                name: grafana
+                port:
+                  number: 80

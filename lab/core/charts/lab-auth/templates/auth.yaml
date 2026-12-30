@@ -1,0 +1,29 @@
+# Ingresses in this namespace opt in with the annotation
+#   traefik.ingress.kubernetes.io/router.middlewares: <namespace>-lab-basic-auth@kubernetescrd
+apiVersion: v1
+kind: Secret
+metadata:
+  name: lab-basic-auth
+type: Opaque
+stringData:
+  users: {{ htpasswd .Values.auth.username (required "auth.password" .Values.auth.password) | quote }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: lab-basic-auth
+spec:
+  basicAuth:
+    secret: lab-basic-auth
+{{- with .Values.grafanaAdminPassword }}
+---
+# Read by the OpenTelemetry Demo's Grafana (grafana.admin.existingSecret).
+apiVersion: v1
+kind: Secret
+metadata:
+  name: grafana-admin
+type: Opaque
+stringData:
+  admin-user: admin
+  admin-password: {{ . | quote }}
+{{- end }}

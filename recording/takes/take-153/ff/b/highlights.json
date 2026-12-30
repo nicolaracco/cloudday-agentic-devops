@@ -1,0 +1,68 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 2.573,
+   "to": 7.073,
+   "rows": [
+    7,
+    13
+   ],
+   "step": "1 call",
+   "caption": "incidents/ has clip A's record. decisions/ doesn't exist yet."
+  },
+  {
+   "from": 7.579,
+   "to": 12.079,
+   "rows": [
+    17,
+    17
+   ],
+   "step": "7 text",
+   "caption": "Same mechanism as A's record, so it follows its steps."
+  },
+  {
+   "from": 14.302,
+   "to": 18.802,
+   "rows": [
+    15,
+    17
+   ],
+   "step": "12 text",
+   "caption": "It waits for the limit to really drop back to 6 MiB: a warning from the old record."
+  },
+  {
+   "from": 26.091,
+   "to": 30.591,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "19 call",
+   "caption": "A new record, and A's record corrected, in one push to main."
+  },
+  {
+   "from": 30.625,
+   "to": 34.625,
+   "rows": [
+    0,
+    2
+   ],
+   "step": "20 answer"
+  }
+ ],
+ "fast": [
+  [
+   7.073,
+   7.579
+  ],
+  [
+   12.079,
+   14.302
+  ],
+  [
+   18.802,
+   26.091
+  ]
+ ]
+}

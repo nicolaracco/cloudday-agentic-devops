@@ -1,0 +1,45 @@
+{
+ "fast": 36,
+ "idle_cap": 0.15,
+ "type_cap": 0.5,
+ "prompt_tail": 1.5,
+ "call_hold": 3.5,
+ "comment_hold": 1.5,
+ "answer_hold": 4,
+ "scroll_step": 0.3,
+ "final_hold": 15,
+ "caption_hold": 4.5,
+ "skip": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  8,
+  9,
+  10,
+  11,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18
+ ],
+ "hold": {},
+ "captions": {
+  "1": "incidents/ has clip A's record. decisions/ doesn't exist yet.",
+  "7": "Same mechanism as A's record, so it follows its steps.",
+  "12": "It waits for the limit to really drop back to 6 MiB: a warning from the old record.",
+  "19": "A new record, and A's record corrected, in one push to main."
+ },
+ "at": {},
+ "ff": true,
+ "between": [
+  [
+   7,
+   12,
+   4
+  ]
+ ]
+}

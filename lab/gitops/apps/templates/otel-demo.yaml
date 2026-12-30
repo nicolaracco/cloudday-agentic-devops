@@ -1,0 +1,25 @@
+# The observability stack (Prometheus, Grafana) from the OpenTelemetry Demo chart; the demo shop is off.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: otel-demo
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://open-telemetry.github.io/opentelemetry-helm-charts
+      chart: opentelemetry-demo
+      targetRevision: 0.42.6
+      helm:
+        valueFiles: [$values/values/otel-demo.yaml]
+    - repoURL: {{ include "apps.labRepoURL" . }}
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: otel-demo
+  {{- include "apps.syncPolicy" . | nindent 2 }}

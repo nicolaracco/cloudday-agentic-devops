@@ -1,0 +1,127 @@
+# Configures the Lab VM and installs k3s. Cluster contents are the Core helmfile's and Argo CD's job.
+- name: Lab VM
+  hosts: lab
+  gather_facts: false
+  become: true
+  vars:
+    k3s_version: v1.36.5+k3s1
+    kubeconfig_path: "{{ playbook_dir }}/../kubeconfig"
+
+  tasks:
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Wait for cloud-init to finish
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+
+    - name: Install diagnostic tools
+      ansible.builtin.apt:
+        name: [jq, htop, sysstat, iotop, iproute2, tcpdump]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Raise inotify limits (log collection watches every pod log)
+      ansible.posix.sysctl:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        sysctl_file: /etc/sysctl.d/90-lab.conf
+      loop:
+        - { name: fs.inotify.max_user_instances, value: "1024" }
+        - { name: fs.inotify.max_user_watches, value: "524288" }
+
+    - name: Create k3s config directory
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        mode: "0755"
+
+    - name: Write k3s config
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/config.yaml
+        mode: "0600"
+        content: |
+          node-name: lab
+          tls-san:
+            - {{ lab_public_ip }}
+
+    # Pods pull registry.lab/<owner>/<repo> from zot, on its fixed ClusterIP
+    # (core/values/zot.yaml), over plain HTTP.
+    - name: Point registry.lab at the in-Cluster registry
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/registries.yaml
+        mode: "0600"
+        content: |
+          mirrors:
+            registry.lab:
+              endpoint:
+                - http://10.43.0.50
+      notify: Restart k3s
+
+    - name: Check installed k3s version
+      ansible.builtin.command: k3s --version
+      register: k3s_installed
+      changed_when: false
+      failed_when: false
+
+    - name: Install k3s {{ k3s_version }}
+      when: k3s_version not in (k3s_installed.stdout | default(''))
+      block:
+        - name: Download installer pinned to the k3s version
+          ansible.builtin.get_url:
+            url: "https://raw.githubusercontent.com/k3s-io/k3s/{{ k3s_version | urlencode }}/install.sh"
+            dest: /usr/local/bin/k3s-install.sh
+            mode: "0755"
+            force: true
+
+        - name: Run installer
+          ansible.builtin.command: /usr/local/bin/k3s-install.sh
+          environment:
+            INSTALL_K3S_VERSION: "{{ k3s_version }}"
+
+    - name: Apply k3s config changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait for the node to be Ready
+      ansible.builtin.command: k3s kubectl wait --for=condition=Ready node/lab --timeout=300s
+      changed_when: false
+      retries: 10
+      delay: 5
+      register: node_ready
+      until: node_ready.rc == 0
+
+    # k3s installs the bundled Traefik asynchronously; the Core's charts create
+    # Traefik Middlewares straight away.
+    - name: Wait for Traefik's CRDs
+      ansible.builtin.command: k3s kubectl wait --for=condition=Established crd/middlewares.traefik.io --timeout=60s
+      changed_when: false
+      retries: 30
+      delay: 10
+      register: traefik_crds
+      until: traefik_crds.rc == 0
+
+    - name: Read kubeconfig
+      ansible.builtin.slurp:
+        src: /etc/rancher/k3s/k3s.yaml
+      register: k3s_kubeconfig
+
+    - name: Write ./kubeconfig pointing at the public IP
+      delegate_to: localhost
+      become: false
+      ansible.builtin.copy:
+        dest: "{{ kubeconfig_path }}"
+        mode: "0600"
+        content: >-
+          {{ k3s_kubeconfig.content | b64decode
+             | replace('https://127.0.0.1:6443', 'https://' ~ lab_public_ip ~ ':6443')
+             | replace(': default', ': cloudday-lab') }}
+
+  handlers:
+    # Running pods survive a k3s restart; only the control plane blips.
+    - name: Restart k3s
+      when: k3s_version in (k3s_installed.stdout | default(''))
+      ansible.builtin.systemd:
+        name: k3s
+        state: restarted

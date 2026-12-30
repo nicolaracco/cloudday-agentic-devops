@@ -1,0 +1,7 @@
+# sre-agent-take:2 : :1 plus python3, for the lasting-fix clip (variant mem7f, 2026-11-10).
+# Built on :1 so Claude Code and everything else stay exactly as in the earlier clips.
+#   docker build -t sre-agent-take:2 -f image/Dockerfile.python image
+FROM sre-agent-take:1
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
+USER oncall

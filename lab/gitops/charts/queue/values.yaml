@@ -1,0 +1,13 @@
+image: ""
+redis:
+  image: redis:8.2.2-alpine
+  maxmemory: 6291456
+  storage: 1Gi
+producer:
+  enabled: false
+  startsAt: 0
+  expiresAt: 0
+database:
+  storage: 1Gi
+dashboard:
+  namespace: otel-demo

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: apps
+description: "The App-of-Apps, one Argo CD Application per component outside the Core"
+version: 0.1.0

@@ -1,0 +1,3 @@
+# Cluster contents reconciled by Argo CD from Forgejo; helmfile only installs the Core
+
+Supersedes ADR 0003. Now that the Lab has its own Forgejo, everything except the Core (Argo CD, Forgejo, the CloudNativePG operator, Tekton, zot) is deployed by Argo CD from a config repo in Forgejo, through a single root App-of-Apps. Applications use automated sync with prune and self-heal, so a live `kubectl` change is reverted: the agent remediates by changing the repo, which makes every fix a reviewable commit instead of invisible drift. The Core stays on helmfile because it must exist before Argo CD has anything to pull from.

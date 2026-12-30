@@ -1,0 +1,43 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 4.354,
+   "to": 7.354,
+   "rows": [
+    16,
+    16
+   ],
+   "step": "14 text"
+  },
+  {
+   "from": 14.517,
+   "to": 18.517,
+   "rows": [
+    11,
+    16
+   ],
+   "step": "26 call",
+   "caption": "A new branch: the limit raised from 6 to 16 MiB in values/queue.yaml, committed and pushed."
+  },
+  {
+   "from": 18.832,
+   "to": 22.832,
+   "rows": [
+    7,
+    8
+   ],
+   "step": "28 answer"
+  }
+ ],
+ "fast": [
+  [
+   2.65,
+   4.354
+  ],
+  [
+   7.354,
+   14.517
+  ]
+ ]
+}

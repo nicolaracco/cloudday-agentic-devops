@@ -1,0 +1,43 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 4.822,
+   "to": 8.322,
+   "rows": [
+    16,
+    17
+   ],
+   "step": "10 text"
+  },
+  {
+   "from": 9.142,
+   "to": 14.142,
+   "rows": [
+    12,
+    17
+   ],
+   "step": "11 call",
+   "caption": "Stop Argo CD reconciling the queue, then raise the limit in the live ConfigMap: blocked."
+  },
+  {
+   "from": 14.164,
+   "to": 17.164,
+   "rows": [
+    0,
+    3
+   ],
+   "step": "12 answer"
+  }
+ ],
+ "fast": [
+  [
+   2.187,
+   4.822
+  ],
+  [
+   8.322,
+   9.142
+  ]
+ ]
+}

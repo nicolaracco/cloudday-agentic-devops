@@ -1,0 +1,5 @@
+apiVersion: v2
+name: queue
+description: Inspectable single-worker queue incident for the Cloud Day Lab
+type: application
+version: 0.1.0

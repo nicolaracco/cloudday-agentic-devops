@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "allow": ["Bash", "Read", "Grep", "Glob"],
+    "deny": ["Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch"]
+  },
+  "env": {
+    "DISABLE_AUTOUPDATER": "1"
+  }
+}

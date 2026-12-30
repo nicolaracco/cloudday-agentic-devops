@@ -1,0 +1,5 @@
+auth:
+  username: lab
+  password: ""
+# Also create the Grafana admin Secret (only where Grafana runs).
+grafanaAdminPassword: ""

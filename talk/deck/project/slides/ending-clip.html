@@ -1,0 +1,19 @@
+<section id="ending-clip" data-transition="fade" style="background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif;padding:48px 128px 120px;display:flex;flex-direction:column;align-items:center">
+<img src="/_blob/99aff142d6fb4ac2c76c8c830bfe9816" data-video="/_blob/77b1950d1e6936893da493e03d106e46" data-video-start="click" alt="Step 6, an unattended run: the agent operates the queue in four commits to main, with a check after each" style="width:1600px;height:900px;object-fit:contain;border:2px solid #C8A25C;box-shadow:0 0 0 10px #121826, 0 0 0 12px #8C7240">
+<div style="position:absolute;left:136px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:136px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:660px;width:600px;text-align:center;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Agentic DevOps</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">18/11/2026, Cloud Day 2026</p>
+<aside>Stesso alert. Nessuno scrive niente. Vediamo che succede, e contate i commit.
+
+*[Clic: parte la clip]*
+
+*[Clip finale: take 137, una esecuzione non presidiata (`claude -p`) ricostruita dal suo transcript, `talk/clips/ending-clip.mp4`. 44 s, poi l&#x27;ultima schermata resta ferma 15 s. I tratti accelerati portano il segno ▶▶ FAST FORWARD; sulle pause sparisce. Alert → carica `queue-operations` → `kubectl exec` su Redis vietato (RBAC), legge metriche e log → operazione 1 (producer spento): push su main come e650729 → operazione 2 (limite da 6 a 8 MiB, temporaneo; in fast forward più veloce da dopo l&#x27;operazione 1 fino al check, le slide 27 e 39 si sono già fermate su un limite alzato) → `check.sh running` e poi `drained`: PASS → un passo falso (`git revert -q` non esiste, nessun push; in fast forward), riprova → operazione 3 (revert del limite): PASS troppo presto, quindi aspetta che i 6 MiB siano applicati e rifà il check → operazione 4 (revert del producer, 620d190): PASS → report: la tabella dei quattro commit su main, ognuno col suo check; `values/queue.yaml` esattamente com&#x27;era prima dell&#x27;incidente; le cause elencate perché decidano i responsabili della coda, nessuna PR. Agente: 9 min 45 s.]*
+
+La prima cosa che fa è caricare la nostra `queue-operations`: riconosce già che l&#x27;alert riguarda la coda. Prova a entrare in Redis, e non ce la fa: il suo ruolo non può fare exec, non gliel&#x27;abbiamo dato. Quindi lavora da metriche e log, e vede che la coda è bloccata.
+
+Operazione uno: spegne il producer, push su main, e verifica che abbia davvero smesso di inviare. Operazione due: fa spazio, con un altro commit che alza il limite di memoria di Redis da sei a otto mega, temporaneamente. Lancia il `check.sh`: passato. Poi, vabbè, sbaglia un comando git, ma non parte niente. Riprova, rimette a posto il limite, riaccende il producer, e completa la procedura.</aside>
+</section>

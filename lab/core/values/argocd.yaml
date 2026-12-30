@@ -1,0 +1,38 @@
+# Argo CD deploys everything outside the Core from the Lab Repo (ADR 0006).
+# The UI login is the Lab user (admin is disabled); its password, the repo
+# credentials, the webhook secret and the hostname come from helmfile.
+
+configs:
+  params:
+    # TLS ends at Traefik (plain HTTP like every other Lab UI).
+    server.insecure: true
+  cm:
+    admin.enabled: false
+    # The Lab Repo syncs on Forgejo's push webhook; polling is only the fallback.
+    timeout.reconciliation: 180s
+    # Argo CD no longer reports child Application health by default, which sync
+    # waves in the App-of-Apps need to wait on.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+      return hs
+
+server:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+
+dex:
+  enabled: false
+
+notifications:
+  enabled: false

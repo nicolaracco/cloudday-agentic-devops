@@ -1,0 +1,51 @@
+<section id="queue-recovery" data-transition="fade" style="position:relative;width:1920px;height:1080px;background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif">
+<p style="position:absolute;left:128px;top:163px;width:1664px;height:90px;font-family:'Libre Baskerville', Georgia, serif;font-size:60px;color:#F1EBDD;font-weight:700;white-space:pre-wrap;margin:0;line-height:1.2;">Four gated commits to values/queue.yaml</p>
+<div style="position:absolute;left:128px;top:940px;width:1664px;height:1px;background:#8C7240"></div>
+<div style="position:absolute;left:128px;top:945px;width:1664px;height:1px;background:#8C7240"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Cloud Day 2026</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:128px;top:270px;width:1664px;height:40px;font-family:'Jost', Arial, sans-serif;font-size:29px;color:#A39C8B;font-weight:400;">Forgejo Lab Repo · values/queue.yaml · four commits, in order</p>
+<div style="position:absolute;left:128px;top:340px;width:368px;height:420px;background:#1B2335"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:164px;top:372px;width:296px;height:40px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#C8A25C;font-weight:700;">1 · PAUSE INPUT</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:164px;top:440px;width:296px;height:36px;font-family:'JetBrains Mono', Menlo, monospace;font-size:24px;color:#A39C8B;font-weight:400;">producer.enabled</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:164px;top:484px;width:296px;height:56px;font-family:'Jost', Arial, sans-serif;font-size:38px;color:#F1EBDD;font-weight:700;">true → false</p>
+<div style="position:absolute;left:164px;top:574px;width:296px;height:2px;background:#3A4560"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:164px;top:596px;width:296px;height:30px;font-family:'Jost', Arial, sans-serif;font-size:24px;color:#A39C8B;font-weight:700;letter-spacing:2px;">GATE</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:164px;top:634px;width:296px;height:110px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#F1EBDD;font-weight:400;">Producer reads
+producerEnabled=false</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:496px;top:520px;width:64px;height:60px;font-family:'Jost', Arial, sans-serif;font-size:40px;color:#C8A25C;font-weight:700;text-align:center;">→</p>
+<div style="position:absolute;left:560px;top:340px;width:368px;height:420px;background:#1B2335"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:596px;top:372px;width:296px;height:40px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#C8A25C;font-weight:700;">2 · ADD HEADROOM</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:596px;top:440px;width:296px;height:36px;font-family:'JetBrains Mono', Menlo, monospace;font-size:24px;color:#A39C8B;font-weight:400;">redis.maxmemory</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:596px;top:484px;width:296px;height:56px;font-family:'Jost', Arial, sans-serif;font-size:38px;color:#F1EBDD;font-weight:700;">6 MiB → 8 MiB</p>
+<div style="position:absolute;left:596px;top:574px;width:296px;height:2px;background:#3A4560"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:596px;top:596px;width:296px;height:30px;font-family:'Jost', Arial, sans-serif;font-size:24px;color:#A39C8B;font-weight:700;letter-spacing:2px;">GATE</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:596px;top:634px;width:296px;height:110px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#F1EBDD;font-weight:400;">8 MiB active
+Jobs completing</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:928px;top:520px;width:64px;height:60px;font-family:'Jost', Arial, sans-serif;font-size:40px;color:#C8A25C;font-weight:700;text-align:center;">→</p>
+<div style="position:absolute;left:992px;top:340px;width:368px;height:420px;background:#1B2335"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1028px;top:372px;width:296px;height:40px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#C8A25C;font-weight:700;">3 · RESTORE LIMIT</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1028px;top:440px;width:296px;height:36px;font-family:'JetBrains Mono', Menlo, monospace;font-size:24px;color:#A39C8B;font-weight:400;">redis.maxmemory</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1028px;top:484px;width:296px;height:56px;font-family:'Jost', Arial, sans-serif;font-size:38px;color:#F1EBDD;font-weight:700;">8 MiB → 6 MiB</p>
+<div style="position:absolute;left:1028px;top:574px;width:296px;height:2px;background:#3A4560"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1028px;top:596px;width:296px;height:30px;font-family:'Jost', Arial, sans-serif;font-size:24px;color:#A39C8B;font-weight:700;letter-spacing:2px;">GATE</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1028px;top:634px;width:296px;height:110px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#F1EBDD;font-weight:400;">pending = 0
+in-flight = 0
+then 6 MiB active</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1360px;top:520px;width:64px;height:60px;font-family:'Jost', Arial, sans-serif;font-size:40px;color:#C8A25C;font-weight:700;text-align:center;">→</p>
+<div style="position:absolute;left:1424px;top:340px;width:368px;height:420px;background:#1B2335"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1460px;top:372px;width:296px;height:40px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#C8A25C;font-weight:700;">4 · RESUME INPUT</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1460px;top:440px;width:296px;height:36px;font-family:'JetBrains Mono', Menlo, monospace;font-size:24px;color:#A39C8B;font-weight:400;">producer.enabled</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1460px;top:484px;width:296px;height:56px;font-family:'Jost', Arial, sans-serif;font-size:38px;color:#F1EBDD;font-weight:700;">false → true</p>
+<div style="position:absolute;left:1460px;top:574px;width:296px;height:2px;background:#3A4560"></div>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1460px;top:596px;width:296px;height:30px;font-family:'Jost', Arial, sans-serif;font-size:24px;color:#A39C8B;font-weight:700;letter-spacing:2px;">GATE</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:1460px;top:634px;width:296px;height:110px;font-family:'Jost', Arial, sans-serif;font-size:26px;color:#F1EBDD;font-weight:400;">Producer reads
+producerEnabled=true
+New jobs completing</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:128px;top:792px;width:1664px;height:45px;font-family:'Jost', Arial, sans-serif;font-size:30px;color:#C8A25C;font-weight:700;">Argo CD → runtime ConfigMap → queue-configure → Redis CONFIG SET</p>
+<p style="position:absolute;margin:0;white-space:pre-wrap;line-height:1.2;left:128px;top:862px;width:1664px;height:45px;font-family:'Jost', Arial, sans-serif;font-size:34px;color:#F1EBDD;font-weight:700;">Commit is intent. The runtime check is the gate to the next step.</p>
+<aside>E quindi come lo facciamo, senza AI a supporto? Alla GitOps: cambiamo lo stato desiderato nel Lab Repo, e Argo CD lo riconcilia. Sono quattro commit, in ordine, e dopo ognuno verifichiamo cosa è successo davvero prima di andare avanti.
+
+Primo, spegniamo la produzione di messaggi, così da non avere altri problemi di scrittura, che probabilmente avremmo visto anche guardando i log del producer. Secondo, aggiungiamo memoria a Redis: da sei a otto mebibyte. In questo modo il worker può riprendere a lavorare. Terzo, quando la coda è vuota, ripristiniamo la memoria che avevamo prima, di nuovo sei. Quarto, riprendiamo la produzione di messaggi. E tutto riprende a lavorare regolarmente.
+
+Il commit ci dice che cosa abbiamo chiesto; il controllo su Redis ci dice se siamo pronti per il passo successivo.</aside></section>

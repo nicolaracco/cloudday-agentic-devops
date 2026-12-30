@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lab-auth
+description: Lab credentials for one namespace (basic-auth Secret and Traefik Middleware), kept out of the Lab Repo
+version: 0.1.0

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: build-lab
+description: Lab glue around the Build Pipeline (Forgejo database, Tekton build task and push trigger, basic-auth ingresses)
+version: 0.1.0

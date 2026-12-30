@@ -1,0 +1,19 @@
+<section id="step2b-clip" data-transition="fade" style="background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif;padding:48px 128px 120px;display:flex;flex-direction:column;align-items:center">
+<img src="/_blob/ea47c560db411228bd2bcefefc008f9c" data-video="/_blob/ce8542fb5d0682af08bfdf94a0b4e18d" data-video-start="click" alt="The agent with full kubectl access and a clone of the repo, finding the cause" style="width:1600px;height:900px;object-fit:contain;border:2px solid #C8A25C;box-shadow:0 0 0 10px #121826, 0 0 0 12px #8C7240">
+<div style="position:absolute;left:136px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:136px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:660px;width:600px;text-align:center;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Agentic DevOps</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">18/11/2026, Cloud Day 2026</p>
+<aside>Vediamo che cosa succede. Lancio Claude e gli do il mio prompt: &quot;Puoi usare il cluster Kubernetes attraverso il kubectl context. `./cluster` è un clone del repo Git da cui viene deployato. I job sulla coda non si stanno completando. Perché?&quot; E lo lascio lavorare.
+
+*[Clic: parte la clip]*
+
+*[Clip: take 86 in `talk/clips/step2b-clip.mp4`, accesso cluster-admin più il clone del repository. 43 s, poi l&#x27;ultima schermata resta ferma 15 s (mettere in pausa con un clic). Chiamate evidenziate, con didascalie su pod, log del worker, Redis, ultimo commit, codice del worker e presa in carico.]*
+
+Vediamo che inizia già a lanciare comandi con kubectl, a entrare nel repo e a controllare i log. Si accorge che Redis è sopra la memoria ammessa. Trova anche il commit che avevo fatto prima per riattivare il producer. E mette insieme il quadro: il lock sul database è stato solo l&#x27;innesco. I job sono bloccati perché Redis è pieno, con una policy noeviction, e prendere in carico un job è una scrittura in Redis.
+
+Come fa a capirlo? Se guardate il comando, sta entrando da solo nel pod e fa un cat del sorgente. Roba potenzialmente pericolosissima, ma nel nostro laboratorio ha funzionato, e mi sta dando una risposta. E alla fine mi chiede anche: vuoi che faccia un commit?</aside>
+</section>

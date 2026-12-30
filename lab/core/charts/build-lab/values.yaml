@@ -1,0 +1,11 @@
+gitHost: ""
+registryHost: ""
+tektonHost: ""
+auth:
+  username: lab
+  password: ""
+# Fixed ClusterIP of the zot Service: the node's containerd pulls `registry.lab/...`
+# from it (ansible/playbook.yml) and build pods push to it (task.yaml).
+registryIP: 10.43.0.50
+# Forgejo repository Argo CD deploys from; never built.
+labRepo: lab/cluster

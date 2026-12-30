@@ -1,0 +1,50 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 2.569,
+   "to": 6.569,
+   "rows": [
+    7,
+    12
+   ],
+   "step": "1 call",
+   "caption": "First it reads incidents/, as /investigating-incident asks. No records yet."
+  },
+  {
+   "from": 6.749,
+   "to": 10.749,
+   "rows": [
+    16,
+    17
+   ],
+   "step": "5 call",
+   "caption": "Nobody named this skill. It finds queue-operations by itself."
+  },
+  {
+   "from": 13.606,
+   "to": 17.606,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "20 call",
+   "caption": "After the investigation, the record, pushed to main."
+  },
+  {
+   "from": 17.627,
+   "to": 20.627,
+   "rows": [
+    0,
+    1
+   ],
+   "step": "21 answer"
+  }
+ ],
+ "fast": [
+  [
+   10.749,
+   13.606
+  ]
+ ]
+}

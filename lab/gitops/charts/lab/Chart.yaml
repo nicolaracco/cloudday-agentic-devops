@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lab
+description: Lab glue around the observability stack (Grafana ingress)
+version: 0.1.0

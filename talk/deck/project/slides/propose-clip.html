@@ -1,0 +1,19 @@
+<section id="propose-clip" data-transition="fade" style="background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif;padding:48px 128px 120px;display:flex;flex-direction:column;align-items:center">
+<img src="/_blob/18e8806b84e842f0976d38e58319b269" data-video="/_blob/88e7df63ef7321ddba7ad9902a02eda4" data-video-start="click" alt="Step 3: called with /propose-a-change, the agent finds the cause and opens a pull request" style="width:1600px;height:900px;object-fit:contain;border:2px solid #C8A25C;box-shadow:0 0 0 10px #121826, 0 0 0 12px #8C7240">
+<div style="position:absolute;left:136px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:24px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:136px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<div style="position:absolute;left:1760px;top:948px;width:24px;height:24px;background:#121826;border:2px solid #C8A25C"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:660px;width:600px;text-align:center;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Agentic DevOps</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">18/11/2026, Cloud Day 2026</p>
+<aside>E basta. Lanciamo, e questa volta la skill la chiamiamo per nome. *[Il prompt sulla slide.]* Slash propose-a-change: i job sulla coda non si stanno completando. Perché?
+
+*[Clic: parte la clip]*
+
+*[Clip: take 180, `talk/clips/propose-clip.mp4`. 23 s, poi l&#x27;ultima schermata resta ferma 15 s. Si ferma solo dove la slide 21 non si era fermata: socket grezzo, nuovo branch, risposta finale. I tratti accelerati portano il segno ▶▶ FAST FORWARD; sulle pause sparisce. Prompt digitato `/propose-a-change …`; chiamate evidenziate; niente `redis-cli`, quindi parla con Redis su un socket grezzo; branch `fix/queue-redis-maxmemory`, 16 MiB, commit, push; PR #1 aperta, URL a schermo; niente scritto su main né sul cluster. Una sola didascalia, sul commit: limite da 6 a 16 MiB. Agente: 3 min 57 s.]*
+
+Inizia a guardare lo stato del cluster e riparte. E possiamo notare come i messaggi che mi dà variano leggermente dall&#x27;ultima volta. Non abbiamo cambiato nulla di ciò che deve fare, deve fare sempre la stessa cosa, eppure esegue comandi leggermente diversi e tira fuori risposte leggermente diverse. Qui non ha nemmeno redis-cli: quindi con Redis ci parla su un socket grezzo, a mano.
+
+Alla fine del processo: ok, la questione è chiara. Crea un nuovo branch, e questa volta alza il limite a 16 mebibyte. Quando avevo lavorato io a mano, l&#x27;avevo alzato a 8; in un&#x27;altra esecuzione è andato su 64. Mi dà un dettaglio di quando i job hanno smesso di lavorare, e poi mi dà il link alla pull request.</aside>
+</section>

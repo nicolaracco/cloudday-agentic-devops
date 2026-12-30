@@ -1,0 +1,5 @@
+apiVersion: v2
+name: tekton-pipelines
+description: Tekton's upstream release manifest, vendored by scripts/vendor-tekton.sh
+version: 1.15.5
+appVersion: "v1.15.5"

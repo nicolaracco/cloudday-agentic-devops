@@ -1,0 +1,31 @@
+# The root App-of-Apps: deploys every Application in apps/. Applied once by
+# `make apps`, which fills in ${LAB_DOMAIN}; everything else is in the Lab Repo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: http://git.${LAB_DOMAIN}/lab/cluster.git
+    targetRevision: main
+    path: apps
+    helm:
+      valueFiles:
+        - lab.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

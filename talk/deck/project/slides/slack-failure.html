@@ -1,0 +1,17 @@
+<section id="slack-failure" data-transition="fade" style="position:relative;width:1920px;height:1080px;background:#121826;color:#F1EBDD;font-family:'Jost', Arial, sans-serif">
+<!-- Source: https://slack.engineering/scaling-slacks-job-queue/ -->
+<div style="position:absolute;left:128px;top:940px;width:1664px;height:1px;background:#8C7240"></div>
+<div style="position:absolute;left:128px;top:945px;width:1664px;height:1px;background:#8C7240"></div>
+<p style="position:absolute;top:988px;left:128px;width:600px;text-align:left;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Nicola Racco · CTO @ CoNDENSE.tech</p>
+<p style="position:absolute;top:988px;left:1192px;width:600px;text-align:right;font-family:'Jost', Arial, sans-serif;font-size:24px;line-height:1.2;letter-spacing:1px;color:#A39C8B">Cloud Day 2026</p>
+<p style="position:absolute;left:128px;top:180px;width:1664px;height:170px;font-family:'Libre Baskerville', Georgia, serif;font-size:56px;color:#F1EBDD;font-weight:700;white-space:pre-wrap;margin:0;line-height:1.2;">Slack’s database recovers. The queue doesn’t.</p>
+<p style="position:absolute;left:128px;top:370px;width:90px;height:80px;font-family:'Jost', Arial, sans-serif;font-size:50px;color:#C8A25C;font-weight:700;white-space:pre-wrap;margin:0;line-height:1.2;">1</p>
+<p style="position:absolute;left:240px;top:370px;width:1552px;height:90px;font-family:'Jost', Arial, sans-serif;font-size:42px;color:#F1EBDD;font-weight:400;white-space:pre-wrap;margin:0;line-height:1.2;">Database contention slows job execution.</p>
+<p style="position:absolute;left:128px;top:500px;width:90px;height:80px;font-family:'Jost', Arial, sans-serif;font-size:50px;color:#C8A25C;font-weight:700;white-space:pre-wrap;margin:0;line-height:1.2;">2</p>
+<p style="position:absolute;left:240px;top:500px;width:1552px;height:90px;font-family:'Jost', Arial, sans-serif;font-size:42px;color:#F1EBDD;font-weight:400;white-space:pre-wrap;margin:0;line-height:1.2;">Jobs accumulate. At some point, everything stalls.</p>
+<p style="position:absolute;left:128px;top:630px;width:90px;height:80px;font-family:'Jost', Arial, sans-serif;font-size:50px;color:#C8A25C;font-weight:700;white-space:pre-wrap;margin:0;line-height:1.2;">3</p>
+<p style="position:absolute;left:240px;top:630px;width:1552px;height:90px;font-family:'Jost', Arial, sans-serif;font-size:42px;color:#F1EBDD;font-weight:400;white-space:pre-wrap;margin:0;line-height:1.2;">The database recovers. Jobs still cannot move.</p>
+<p style="position:absolute;left:128px;top:885px;width:1664px;height:36px;font-family:'Jost', Arial, sans-serif;font-size:24px;color:#A39C8B;font-weight:400;white-space:pre-wrap;margin:0;line-height:1.2;">Source: Slack Engineering · Scaling Slack’s Job Queue · 6 December 2017</p>
+<aside>Quello che succede in Slack è che la contesa sulle connessioni al database rallenta l&#x27;esecuzione dei job. Perché? Perché il worker fa più fatica a ottenere una connessione. Così i job si accumulano: chi produce sta producendo molti più job di quanti il worker riesca a scodare. E a un certo punto si blocca tutto.
+
+Il team di Slack interviene a mano, con una procedura che non ci raccontano, ma che presumibilmente libera il lock sulle connessioni al database. Il database si riprende. Vi aspettereste che la coda ripartisse, no? E invece i job continuano a non muoversi. La coda rimane bloccata.</aside></section>

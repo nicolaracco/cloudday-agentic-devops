@@ -1,0 +1,128 @@
+# The Core: what must exist before Argo CD can deploy the rest from the Lab Repo
+# (ADR 0006). Run via `make core` (needs LAB_IP and secrets.env).
+{{- $domain := printf "%s.sslip.io" (requiredEnv "LAB_IP") }}
+{{- $user := requiredEnv "LAB_UI_USER" }}
+{{- $password := requiredEnv "LAB_UI_PASSWORD" }}
+helmDefaults:
+  wait: true
+  timeout: 900
+  createNamespace: true
+
+repositories:
+  - name: cnpg
+    url: https://cloudnative-pg.github.io/charts
+  - name: argo
+    url: https://argoproj.github.io/argo-helm
+  - name: zot
+    url: https://zotregistry.dev/helm-charts
+  - name: forgejo
+    url: code.forgejo.org/forgejo-helm
+    oci: true
+
+releases:
+  # Operator only: databases are spawned on demand as `Cluster` resources (see README).
+  - name: cnpg
+    namespace: cnpg-system
+    chart: cnpg/cloudnative-pg
+    version: 0.29.1
+
+  # Lab credentials for every namespace with a basic-auth ingress, created here
+  # so no secret lives in the Lab Repo.
+{{- range list "build" "tekton-pipelines" "otel-demo" }}
+  - name: lab-auth
+    namespace: {{ . }}
+    chart: ./charts/lab-auth
+    values:
+      - auth:
+          username: {{ $user | quote }}
+          password: {{ $password | quote }}
+{{- if eq . "otel-demo" }}
+        grafanaAdminPassword: {{ requiredEnv "GRAFANA_ADMIN_PASSWORD" | quote }}
+{{- end }}
+{{- end }}
+
+
+  - name: argocd
+    namespace: argocd
+    chart: argo/argo-cd
+    version: 10.10.5
+    values:
+      - values/argocd.yaml
+      - global:
+          domain: argocd.{{ $domain }}
+        configs:
+          cm:
+            accounts.{{ $user }}: login
+          rbac:
+            policy.csv: g, {{ $user }}, role:admin
+          secret:
+            githubSecret: {{ printf "argocd-webhook:%s" $password | sha256sum | quote }}
+            gogsSecret: {{ printf "argocd-webhook:%s" $password | sha256sum | quote }}
+            extra:
+              accounts.{{ $user }}.password: {{ htpasswd $user $password | trimPrefix (printf "%s:" $user) | quote }}
+          # Every repository the Lab's Forgejo serves, starting with the Lab Repo.
+          credentialTemplates:
+            forgejo:
+              url: http://git.{{ $domain }}/
+              username: {{ $user | quote }}
+              password: {{ $password | quote }}
+
+  # Build Pipeline: a push to Forgejo triggers a Tekton TaskRun that builds the
+  # repo's Dockerfile and pushes the image to zot as registry.lab/<owner>/<repo>.
+  # Tekton ships no Helm charts: charts/tekton is vendored by scripts/vendor-tekton.sh.
+  - name: tekton-pipelines
+    namespace: tekton-pipelines
+    chart: ./charts/tekton/pipelines
+
+  - name: tekton-triggers
+    namespace: tekton-pipelines
+    chart: ./charts/tekton/triggers
+    needs: [tekton-pipelines/tekton-pipelines]
+
+  - name: tekton-interceptors
+    namespace: tekton-pipelines
+    chart: ./charts/tekton/interceptors
+    needs: [tekton-pipelines/tekton-triggers]
+    # Its ClusterInterceptors need the CRDs from tekton-triggers, absent at first diff.
+    disableValidationOnInstall: true
+
+  - name: tekton-dashboard
+    namespace: tekton-pipelines
+    chart: ./charts/tekton/dashboard
+    needs: [tekton-pipelines/tekton-pipelines]
+
+  - name: zot
+    namespace: build
+    chart: zot/zot
+    version: 0.1.128
+    values:
+      - values/zot.yaml
+
+  - name: build-lab
+    namespace: build
+    chart: ./charts/build-lab
+    needs: [cnpg-system/cnpg, tekton-pipelines/tekton-interceptors, build/lab-auth, tekton-pipelines/lab-auth]
+    disableValidationOnInstall: true
+    values:
+      - gitHost: git.{{ $domain }}
+        registryHost: registry.{{ $domain }}
+        tektonHost: tekton.{{ $domain }}
+        auth:
+          username: {{ $user | quote }}
+          password: {{ $password | quote }}
+
+  - name: forgejo
+    namespace: build
+    chart: forgejo/forgejo
+    version: 17.3.1
+    needs: [build/build-lab]
+    values:
+      - values/forgejo.yaml
+      - gitea:
+          admin:
+            username: {{ $user | quote }}
+            password: {{ $password | quote }}
+          config:
+            server:
+              DOMAIN: git.{{ $domain }}
+              ROOT_URL: http://git.{{ $domain }}/

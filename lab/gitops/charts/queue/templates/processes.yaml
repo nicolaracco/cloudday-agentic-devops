@@ -1,0 +1,99 @@
+{{- range $role := list "worker" "producer" "observer" "configure" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: queue-{{ $role }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: queue-{{ $role }}
+  template:
+    metadata:
+      labels:
+        app: queue-{{ $role }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: initialize
+          image: {{ required "image must be a pinned Build Pipeline image" $.Values.image | quote }}
+          command: [sh, -c]
+          args: ['until python /app/queue_lab.py init; do sleep 3; done']
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: queue-db-app
+                  key: uri
+            - name: REDIS_HOST
+              value: queue-redis
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 10m
+            limits:
+              memory: 128Mi
+      containers:
+        - name: {{ $role }}
+          image: {{ $.Values.image | quote }}
+          args: [{{ $role }}]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: queue-db-app
+                  key: uri
+            - name: REDIS_HOST
+              value: queue-redis
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 10m
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+          {{- if eq $role "observer" }}
+          ports:
+            - containerPort: 9108
+              name: metrics
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 5
+          {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: queue-runtime
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: queue-observer
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9108"
+spec:
+  selector:
+    app: queue-observer
+  ports:
+    - name: metrics
+      port: 9108
+      targetPort: metrics

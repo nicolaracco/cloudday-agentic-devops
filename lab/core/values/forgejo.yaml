@@ -1,0 +1,102 @@
+# Forgejo on the CloudNativePG cluster from charts/build-lab. Host, admin
+# credentials and ROOT_URL come from helmfile.
+
+image:
+  rootless: true
+
+service:
+  http:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "3000"
+
+persistence:
+  size: 5Gi
+
+test:
+  enabled: false
+
+gitea:
+  admin:
+    email: lab@example.com
+    passwordMode: keepUpdated
+  additionalConfigFromEnvs:
+    - name: FORGEJO__DATABASE__PASSWD
+      valueFrom:
+        secretKeyRef:
+          name: forgejo-db-app
+          key: password
+  config:
+    APP_NAME: Lab Git
+    server:
+      DISABLE_SSH: true
+      START_SSH_SERVER: false
+    database:
+      DB_TYPE: postgres
+      HOST: forgejo-db-rw:5432
+      NAME: forgejo
+      USER: forgejo
+      SSL_MODE: require
+    service:
+      DISABLE_REGISTRATION: true
+      REQUIRE_SIGNIN_VIEW: true
+    repository:
+      DEFAULT_BRANCH: main
+      # `git push` to a new owner/name creates the repository.
+      ENABLE_PUSH_CREATE_USER: true
+    webhook:
+      # The Tekton EventListener is a ClusterIP Service.
+      ALLOWED_HOST_LIST: private
+    metrics:
+      ENABLED: true
+    packages:
+      ENABLED: false
+    actions:
+      ENABLED: false
+
+# Registers the system webhooks that send every push to the Tekton EventListener
+# (charts/build-lab/templates/trigger.yaml) and to Argo CD, so builds start and the
+# Lab Repo syncs without polling. Idempotent, runs on every apply.
+extraDeploy:
+  - |
+    apiVersion: batch/v1
+    kind: Job
+    metadata:
+      name: forgejo-webhooks
+      annotations:
+        helm.sh/hook: post-install,post-upgrade
+        helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    spec:
+      backoffLimit: 10
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: register
+              image: curlimages/curl:8.22.0
+              env:
+                - name: USER
+                  valueFrom: { secretKeyRef: { name: forgejo-admin, key: username } }
+                - name: PASSWORD
+                  valueFrom: { secretKeyRef: { name: forgejo-admin, key: password } }
+                - name: BUILD_SECRET
+                  valueFrom: { secretKeyRef: { name: build-webhook, key: secretToken } }
+                - name: ARGOCD_SECRET
+                  valueFrom: { secretKeyRef: { name: argocd-webhook, key: secretToken } }
+              command:
+                - sh
+                - -euc
+                - |
+                  api="http://forgejo-http:3000/api/v1/admin/hooks"
+                  # register <url> <secret>
+                  register() {
+                    if curl -fsS -u "$USER:$PASSWORD" "$api" | grep -q "$1"; then
+                      echo "webhook $1 already registered"; return
+                    fi
+                    curl -fsS -u "$USER:$PASSWORD" -H 'Content-Type: application/json' "$api" -d "{
+                      \"type\": \"forgejo\", \"active\": true, \"events\": [\"push\"],
+                      \"config\": {\"url\": \"$1\", \"content_type\": \"json\", \"secret\": \"$2\", \"is_system_webhook\": \"true\"}
+                    }"
+                  }
+                  register "http://el-build.{{ .Release.Namespace }}.svc.cluster.local:8080" "$BUILD_SECRET"
+                  register "http://argocd-server.argocd.svc.cluster.local/api/webhook" "$ARGOCD_SECRET"

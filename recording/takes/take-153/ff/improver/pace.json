@@ -1,0 +1,47 @@
+{
+ "fast": 24,
+ "idle_cap": 0.25,
+ "type_cap": 0.5,
+ "prompt_tail": 1.5,
+ "call_hold": 3.5,
+ "comment_hold": 2.0,
+ "answer_hold": 4,
+ "scroll_step": 0.3,
+ "final_hold": 15,
+ "caption_hold": 4.5,
+ "skip": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  20,
+  21
+ ],
+ "hold": {},
+ "captions": {
+  "1": "Started by the push: first the commit that triggered it.",
+  "11": "No pod rights, no scratch Redis: it reads the Redis source instead.",
+  "19": "The decision record: why this fix, and what it turned down."
+ },
+ "at": {},
+ "ff": true,
+ "between": [
+  [
+   1,
+   11,
+   0.5
+  ]
+ ]
+}

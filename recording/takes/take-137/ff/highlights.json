@@ -1,0 +1,116 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 1.877,
+   "to": 5.877,
+   "rows": [
+    9,
+    10
+   ],
+   "step": "2 call",
+   "caption": "It loads our queue-operations skill: an approach, no settings, no commands."
+  },
+  {
+   "from": 6.717,
+   "to": 10.717,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "8 call",
+   "caption": "Forbidden: its role can't exec into Redis. It works from metrics and logs."
+  },
+  {
+   "from": 11.696,
+   "to": 15.696,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "16 call",
+   "caption": "Operation 1, pushed to main as e650729: stop the inflow. Producer off."
+  },
+  {
+   "from": 17.764,
+   "to": 21.764,
+   "rows": [
+    12,
+    17
+   ],
+   "step": "25 call",
+   "caption": "The script decides, not the model: deployed, and nothing pending. PASS."
+  },
+  {
+   "from": 22.093,
+   "to": 26.593,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "28 call",
+   "caption": "Operation 3: the 8 MiB put back, as a revert. The check says PASS, too soon."
+  },
+  {
+   "from": 27.383,
+   "to": 30.883,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "29 call",
+   "caption": "It doesn't trust that PASS: it waits until 6 MiB is really applied."
+  },
+  {
+   "from": 31.828,
+   "to": 35.828,
+   "rows": [
+    11,
+    17
+   ],
+   "step": "op 4",
+   "caption": "Operation 4: producer back on, as a revert (620d190). The check: PASS."
+  },
+  {
+   "from": 36.279,
+   "to": 39.279,
+   "rows": [
+    0,
+    2
+   ],
+   "step": "33 answer"
+  },
+  {
+   "from": 39.288,
+   "to": 44.288,
+   "rows": [
+    0,
+    17
+   ],
+   "step": "report table",
+   "caption": "Its report: four commits on main, each with the check that passed."
+  }
+ ],
+ "fast": [
+  [
+   10.717,
+   11.696
+  ],
+  [
+   15.696,
+   17.764
+  ],
+  [
+   26.593,
+   27.383
+  ],
+  [
+   30.883,
+   31.828
+  ],
+  [
+   35.828,
+   36.279
+  ]
+ ]
+}

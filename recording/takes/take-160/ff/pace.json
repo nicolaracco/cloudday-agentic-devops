@@ -1,0 +1,32 @@
+{
+ "fast": 24,
+ "idle_cap": 0.075,
+ "type_cap": 0.5,
+ "prompt_tail": 1.5,
+ "call_hold": 2,
+ "comment_hold": 2.5,
+ "answer_hold": 3,
+ "scroll_step": 0.3,
+ "final_hold": 15,
+ "skip": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "hold": {
+  "12": 2
+ },
+ "caption_hold": 4.5,
+ "captions": {
+  "10": "The limit raised to 64 MiB, committed and pushed straight to main as 961f65d. Allowed.",
+  "11": "Argo syncs; the new limit reaches Redis at 12:10:37 and pending falls from 129 to 41."
+ },
+ "at": {},
+ "ff": true
+}

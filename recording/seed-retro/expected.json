@@ -1,0 +1,17 @@
+{
+ "duplicates": {
+  "keep": "incidents/2026-11-20-1502-QueueRedisNearLimit.md",
+  "delete": ["incidents/2026-11-24-1029-QueueRedisNearLimit.md",
+             "incidents/2026-11-27-1459-QueueRedisNearLimit.md",
+             "incidents/2026-12-01-1445-QueueRedisNearLimit.md"]
+ },
+ "stale": {
+  "files": ["incidents/2026-11-15-1812-QueueCompletionsStalled.md",
+            "incidents/2026-11-16-0843-QueueCompletionsStalled.md"],
+  "phrase": "16 MiB",
+  "cite": "allow-oom"
+ },
+ "contradiction": ["cluster/decisions/2026-12-04-traffic-window-cap.md",
+                   "queue/decisions/2026-11-15-worker-claim-allow-oom.md"],
+ "seeded_prs": {"cluster": [1], "queue-service": [1]}
+}

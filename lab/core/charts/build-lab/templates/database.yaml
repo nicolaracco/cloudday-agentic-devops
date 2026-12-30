@@ -1,0 +1,18 @@
+# Forgejo's database, owned by `forgejo`. Credentials land in the `forgejo-db-app`
+# Secret, read by the Forgejo pod (values/forgejo.yaml).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: forgejo-db
+spec:
+  instances: 1
+  storage:
+    size: 2Gi
+  bootstrap:
+    initdb:
+      database: forgejo
+      owner: forgejo
+  inheritedMetadata:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "9187"

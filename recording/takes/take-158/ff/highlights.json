@@ -1,0 +1,57 @@
+{
+ "rows": 26,
+ "highlights": [
+  {
+   "from": 2.952,
+   "to": 7.452,
+   "rows": [
+    10,
+    14
+   ],
+   "step": "2 call",
+   "caption": "Started by the calendar: first it reads every record, incidents and decisions."
+  },
+  {
+   "from": 13.516,
+   "to": 15.016,
+   "rows": [
+    16,
+    17
+   ],
+   "step": "13 text"
+  },
+  {
+   "from": 16.957,
+   "to": 21.957,
+   "rows": [
+    12,
+    17
+   ],
+   "step": "17b deletions",
+   "caption": "Three copies of the same deadlock deleted, folded into the first record as Recurrences."
+  },
+  {
+   "from": 23.495,
+   "to": 27.495,
+   "rows": [
+    0,
+    1
+   ],
+   "step": "21 answer"
+  }
+ ],
+ "fast": [
+  [
+   7.452,
+   13.516
+  ],
+  [
+   15.016,
+   16.957
+  ],
+  [
+   21.957,
+   23.495
+  ]
+ ]
+}
